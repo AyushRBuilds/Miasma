@@ -241,7 +241,11 @@ class ForecasterService:
             fut_wx = wx_daily.get(target_str, origin_wx)
 
             raw_preds: dict[str, float | None] = {}
+            is_station_fallback = bool(aq_context.get("is_station_fallback"))
             for pollutant in POLLUTANTS:
+                if is_station_fallback and day0_pollutants.get(pollutant) is None:
+                    raw_preds[pollutant] = None
+                    continue
                 cams_base_val = float(recent_by_lag[pollutant][0])
                 anchor_val = (
                     float(day0_pollutants[pollutant])

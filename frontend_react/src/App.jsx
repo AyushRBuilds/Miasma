@@ -91,12 +91,17 @@ export default function App() {
     setLoading(true);
     setError("");
 
-    Promise.all([
+    Promise.allSettled([
       api.hourly(location.latitude, location.longitude, { signal: controller.signal }),
       api.forecast(location.latitude, location.longitude, { signal: controller.signal }),
     ])
-      .then(([hr, fc]) => {
+      .then(([hrRes, fcRes]) => {
         if (cancelled) return;
+        if (fcRes.status === "rejected") {
+          throw fcRes.reason;
+        }
+        const hr = hrRes.status === "fulfilled" ? hrRes.value : null;
+        const fc = fcRes.value;
         const days = fc.forecast || [];
         const day0 = days[0] || null;
         // Derive Day-0 `current` directly from `/forecast` to avoid duplicate `/current` calls.
@@ -180,7 +185,7 @@ export default function App() {
                 <p className="font-bold">Backend request error</p>
                 <p className="mt-0.5 text-xs leading-relaxed opacity-90 [overflow-wrap:anywhere]">
                   {error} — Ensure FastAPI is running at{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 text-[#051F20]">{api.baseUrl}</code>.
+                  <code className="whitespace-nowrap rounded bg-white px-1.5 py-0.5 text-[#051F20]">{api.baseUrl}</code>.
                 </p>
               </div>
             </div>

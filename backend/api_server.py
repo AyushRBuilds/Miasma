@@ -11,6 +11,7 @@ import csv
 import logging
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
@@ -275,17 +276,85 @@ def _fuse_day0_station(
     return override, station_info, st_source, observed_at
 
 
+_IST_TZ = timezone(timedelta(hours=5, minutes=30))
+
+
+def _build_station_fallback_aq(station: dict[str, Any]) -> dict[str, Any]:
+    """Build a minimal honest AQ context from a live ground station when Open-Meteo AQ is 429/down."""
+    now_ist = datetime.now(_IST_TZ)
+    observed_at = str(station.get("observed_at") or now_ist.isoformat(timespec="minutes"))
+    origin_date = observed_at[:10] if len(observed_at) >= 10 else now_ist.date().isoformat()
+    st_poll = station.get("pollutants_ug_m3") or {}
+    current = {p: (float(st_poll[p]) if st_poll.get(p) is not None else None) for p in POLLUTANTS}
+    recent_by_lag = {
+        p: [float(current[p])] * 7 if current[p] is not None else [0.0] * 7
+        for p in POLLUTANTS
+    }
+    return {
+        "observed_at": observed_at,
+        "origin_date": origin_date,
+        "current": current,
+        "o3_max8h_today": current.get("o3"),
+        "daily_by_date": {origin_date: dict(current)},
+        "recent_by_lag": recent_by_lag,
+        "hourly_24h": [],
+        "is_station_fallback": True,
+    }
+
+
+def _build_station_fallback_wx(station: dict[str, Any] | None) -> dict[str, Any]:
+    """Build a minimal weather context from station telemetry if Open-Meteo & MET Norway both fail."""
+    st_wx = (station or {}).get("weather") or {}
+    current = {k: st_wx.get(k) for k in ("at", "rh", "ws", "wd", "bp")}
+    return {"current": current, "daily_by_date": {}}
+
+
+async def _resolve_resilient_context(lat: float, lon: float) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any] | None]:
+    """Fetch Open-Meteo AQ, weather (with MET Norway backup), and ground station independently.
+
+    Ensures a live CPCB / OpenAQ / WAQI station still powers Day 0 and XGBoost Days 1-7
+    even when Open-Meteo rate-limits Render Free's shared outbound IP.
+    """
+    aq_res, wx_res, st_res = await asyncio.gather(
+        open_meteo_client.get_live_and_recent_aq(lat, lon),
+        open_meteo_client.get_weather_context(lat, lon),
+        _resolve_day0_station(lat, lon),
+        return_exceptions=True,
+    )
+    station: dict[str, Any] | None = None if isinstance(st_res, BaseException) else st_res
+    if isinstance(st_res, BaseException):
+        logger.warning("Day-0 ground station lookup failed (%s).", type(st_res).__name__)
+
+    if isinstance(aq_res, BaseException):
+        if station is None:
+            if isinstance(aq_res, UpstreamAPIError):
+                raise aq_res
+            raise UpstreamAPIError(f"Air-quality providers unavailable ({type(aq_res).__name__}).") from aq_res
+        logger.warning(
+            "Open-Meteo AQ unavailable (%s); anchoring live forecast directly on ground station '%s'.",
+            type(aq_res).__name__,
+            station.get("source"),
+        )
+        aq = _build_station_fallback_aq(station)
+    else:
+        aq = aq_res
+
+    if isinstance(wx_res, BaseException):
+        logger.warning("Weather providers unavailable (%s); using station/default weather.", type(wx_res).__name__)
+        wx = _build_station_fallback_wx(station)
+    else:
+        wx = wx_res
+
+    return aq, wx, station
+
+
 @app.get("/current", response_model=CurrentAirResponse)
 async def get_current(
     latitude: float = Query(..., ge=-90.0, le=90.0),
     longitude: float = Query(..., ge=-180.0, le=180.0),
 ):
     try:
-        aq, wx, station = await asyncio.gather(
-            open_meteo_client.get_live_and_recent_aq(latitude, longitude),
-            open_meteo_client.get_weather_context(latitude, longitude),
-            _resolve_day0_station(latitude, longitude),
-        )
+        aq, wx, station = await _resolve_resilient_context(latitude, longitude)
     except UpstreamAPIError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
@@ -346,11 +415,7 @@ async def get_forecast(
             detail="XGBoost models are not loaded yet. Run `python -m backend.training.train_xgboost`.",
         )
     try:
-        aq, wx, station = await asyncio.gather(
-            open_meteo_client.get_live_and_recent_aq(latitude, longitude),
-            open_meteo_client.get_weather_context(latitude, longitude),
-            _resolve_day0_station(latitude, longitude),
-        )
+        aq, wx, station = await _resolve_resilient_context(latitude, longitude)
     except UpstreamAPIError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
@@ -384,7 +449,14 @@ async def get_hourly(
     try:
         aq = await open_meteo_client.get_live_and_recent_aq(latitude, longitude)
     except UpstreamAPIError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+        logger.warning("Hourly 24h series unavailable (%s); returning empty hourly array.", exc)
+        return HourlyResponse(
+            latitude=latitude,
+            longitude=longitude,
+            observed_at=datetime.now(_IST_TZ).isoformat(timespec="minutes"),
+            source="hourly_unavailable",
+            hours=[],
+        )
 
     hours_out: list[dict[str, Any]] = []
     for item in aq.get("hourly_24h", []):
