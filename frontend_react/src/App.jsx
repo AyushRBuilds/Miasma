@@ -344,7 +344,7 @@ export default function App() {
         {/* TAB 2: AIR MAP */}
         {activeTab === "airmap" && (
           <Suspense fallback={<TabFallback label="Loading live India stations map..." />}>
-            <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
+            <div className="grid gap-3.5 sm:gap-5 xl:grid-cols-[1.55fr_1fr]">
               <LiveStationMap
                 location={location}
                 aqiScale={aqiScale}

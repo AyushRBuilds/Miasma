@@ -641,7 +641,7 @@ export default function HeroAirMap({
                 onFocus={() => results.length > 0 && setDropdownOpen(true)}
                 placeholder="Search any city worldwide..."
                 aria-label="Search city or area"
-                className="w-full bg-transparent text-xs font-medium text-[#051F20] outline-none placeholder:text-[#163832]/55"
+                className="w-full bg-transparent text-[16px] font-medium text-[#051F20] outline-none placeholder:text-[#163832]/55 sm:text-xs"
               />
               <button
                 type="button"
