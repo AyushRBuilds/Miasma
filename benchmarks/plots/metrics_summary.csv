@@ -1,0 +1,8 @@
+station,model,rmse_ug_m3,mae_ug_m3,r2
+worli,STL-CNN-BiLSTM-AM,5.9452,4.2941,0.6983
+worli,STL-CNN-BiLSTM (no AM),7.7954,5.4099,0.4813
+worli,CNN-BiLSTM,7.7455,5.7624,0.4879
+worli,BiLSTM,6.9765,5.025,0.5846
+worli,LSTM,7.1095,5.3872,0.5686
+worli,CNN,9.1595,6.9388,0.2839
+worli,Naive (Persistence),4.0773,2.0084,0.8581

@@ -1,0 +1,34 @@
+# Git & secrets
+.git/
+.gitignore
+.gitattributes
+.env
+.env.*
+!.env.example
+
+# Frontend (deployed separately on Vercel) & Colab notebooks
+frontend_react/
+colab/
+README.md
+DEPLOY.md
+Miasma_Research_Documentation.docx
+v
+
+# Python caches & tests
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/tests/
+backend/training/
+backend/demo/
+
+# Heavy offline training data (keep only runtime cpcb_cache.json if present)
+backend/data/*
+!backend/data/cpcb_cache.json
+
+# Heavy offline benchmarks (keep only fair_2x2_showdown.csv served by /stations)
+benchmarks/*
+!benchmarks/plots/
+benchmarks/plots/*
+!benchmarks/plots/fair_2x2_showdown.csv

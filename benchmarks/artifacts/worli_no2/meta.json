@@ -1,0 +1,89 @@
+{
+  "station": "worli",
+  "artifact_id": "worli_no2",
+  "architecture": "STL-CNN-BiLSTM-AM",
+  "paper_reference": "Sreenivasulu & Rayalu (2024), Asian J. Atmos. Environ. 18:25",
+  "tuning_objective": "val_mse",
+  "target": "NO2",
+  "feature_cols": [
+    "PM2.5",
+    "PM10",
+    "RH",
+    "seasonal",
+    "resid",
+    "NO2_lag1",
+    "NO2_lag2",
+    "NO2_lag3",
+    "NO2_lag4",
+    "NO2_lag5",
+    "NO2_lag6",
+    "NO2_lag7"
+  ],
+  "feature_count": 12,
+  "window_size": 4,
+  "stl_period": 365,
+  "stl_mode": "fast",
+  "keep_all_stl": false,
+  "pearson_threshold": 0.2,
+  "train_years": "2021-2024",
+  "test_year": "2025",
+  "train_samples": 1450,
+  "test_samples": 364,
+  "metrics": {
+    "rmse_ug_m3": 10.1411,
+    "mae_ug_m3": 4.5776,
+    "r2": 0.4874
+  },
+  "naive_persistence_baseline": {
+    "rmse_ug_m3": 11.4286,
+    "mae_ug_m3": 3.5894,
+    "r2": 0.349
+  },
+  "metrics_measured_only": {
+    "rmse_ug_m3": 10.5717,
+    "mae_ug_m3": 4.5795,
+    "r2": 0.4424
+  },
+  "naive_persistence_measured_only": {
+    "rmse_ug_m3": 12.0789,
+    "mae_ug_m3": 3.8229,
+    "r2": 0.2721
+  },
+  "best_hyperparameters": {
+    "window_size": 4,
+    "conv_filters": 128,
+    "conv_kernel_size": 3,
+    "conv_activation": "leaky_relu",
+    "conv_l2": 0.000365692953661687,
+    "bilstm_units": 64,
+    "dropout_rate": 0.2,
+    "learning_rate": 0.001885311192338378,
+    "batch_size": 112
+  },
+  "pearson_correlations_train": {
+    "PM2.5": 0.508634,
+    "PM10": 0.376767,
+    "NO": -0.124983,
+    "NH3": -0.092926,
+    "SO2": -0.019239,
+    "NOx": 0.031495,
+    "CO": 0.058111,
+    "Benzene": -0.005196,
+    "RH": -0.419927,
+    "WS": -0.081472,
+    "WD": -0.178227,
+    "SR": 0.072596,
+    "BP": 0.016506,
+    "AT": -0.077451,
+    "trend": 0.127265,
+    "seasonal": 0.724531,
+    "resid": 0.562975,
+    "NO2_lag1": 0.912045,
+    "NO2_lag2": 0.854752,
+    "NO2_lag3": 0.81446,
+    "NO2_lag4": 0.789053,
+    "NO2_lag5": 0.773128,
+    "NO2_lag6": 0.765241,
+    "NO2_lag7": 0.759174
+  }
+}

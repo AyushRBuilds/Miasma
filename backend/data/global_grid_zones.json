@@ -1,0 +1,978 @@
+[
+  {
+    "id": "worli",
+    "name": "Worli",
+    "latitude": 19.0176,
+    "longitude": 72.8179,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "bkc",
+    "name": "Bandra Kurla Complex (BKC)",
+    "latitude": 19.0653,
+    "longitude": 72.8687,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "colaba",
+    "name": "Colaba",
+    "latitude": 18.9067,
+    "longitude": 72.8147,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "borivali",
+    "name": "Borivali",
+    "latitude": 19.2307,
+    "longitude": 72.8567,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "powai",
+    "name": "Powai",
+    "latitude": 19.1176,
+    "longitude": 72.906,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "delhi",
+    "name": "Delhi",
+    "latitude": 28.6139,
+    "longitude": 77.209,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "bengaluru",
+    "name": "Bengaluru",
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "pune",
+    "name": "Pune",
+    "latitude": 18.5204,
+    "longitude": 73.8567,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "chennai",
+    "name": "Chennai",
+    "latitude": 13.0827,
+    "longitude": 80.2707,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "kolkata",
+    "name": "Kolkata",
+    "latitude": 22.5726,
+    "longitude": 88.3639,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "hyderabad",
+    "name": "Hyderabad",
+    "latitude": 17.385,
+    "longitude": 78.4867,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "ahmedabad",
+    "name": "Ahmedabad",
+    "latitude": 23.0225,
+    "longitude": 72.5714,
+    "source": "india_base",
+    "region": "india_base"
+  },
+  {
+    "id": "clovis_n_villa_avenue_fresno_n36p8_w119p7",
+    "name": "Clovis-N Villa Avenue, Fresno, California",
+    "latitude": 36.8193,
+    "longitude": -119.7164,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "guaratinguet_s_o_paulo_brazi_s22p8_w45p2",
+    "name": "Guaratinguet\u00e1, S\u00e3o Paulo, Brazil",
+    "latitude": -22.8019,
+    "longitude": -45.1911,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "janikovce_nitra_slovakia_n48p3_e18p1",
+    "name": "Janikovce, Nitra, Slovakia",
+    "latitude": 48.2862,
+    "longitude": 18.1383,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "wenshang_government_new_dist_n35p7_e116p5",
+    "name": "Wenshang Government New District, Wenshang County (\u6c76\u4e0a\u53bf\u6c76\u4e0a\u653f\u52a1\u65b0\u533a)",
+    "latitude": 35.7028,
+    "longitude": 116.4881,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "chom_nan_chaloem_phrakiat_pu_n16p8_e100p3",
+    "name": "Chom Nan Chaloem Phrakiat Public Park, Thailand (\u0e2a\u0e27\u0e19\u0e0a\u0e21\u0e19\u0e48\u0e32\u0e19\u0e40\u0e09\u0e25\u0e34\u0e21\u0e1e\u0e23\u0e30\u0e40\u0e01\u0e35\u0e22\u0e23\u0e15\u0e34)",
+    "latitude": 16.8208,
+    "longitude": 100.2581,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "damak_nepal_n26p7_e87p7",
+    "name": "Damak, Nepal",
+    "latitude": 26.6694,
+    "longitude": 87.7033,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "nicosia_traffic_cyprus_n35p2_e33p3",
+    "name": "Nicosia Traffic, Cyprus (\u039b\u03b5\u03c5\u03ba\u03c9\u03c3\u03af\u03b1 - \u039a\u03c5\u03ba\u03bb\u03bf\u03c6\u03bf\u03c1\u03b9\u03b1\u03ba\u03cc\u03c2 \u03a3\u03c4\u03b1\u03b8\u03bc\u03cc\u03c2)",
+    "latitude": 35.1521,
+    "longitude": 33.3477,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "ermelo_naqi_gert_sibande_sou_s26p5_e30p0",
+    "name": "Ermelo-NAQI, Gert Sibande, South Africa",
+    "latitude": -26.4933,
+    "longitude": 29.9681,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "traralgon_s38p2_e146p5",
+    "name": "Traralgon",
+    "latitude": -38.1943,
+    "longitude": 146.5315,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "farrell_pennsylvania_usa_n41p2_w80p5",
+    "name": "Farrell, Pennsylvania, USA",
+    "latitude": 41.215,
+    "longitude": -80.485,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "alerce_chile_s41p4_w72p9",
+    "name": "Alerce, Chile",
+    "latitude": -41.3992,
+    "longitude": -72.8995,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "hochbeh_lter_steinh_bel_aust_n48p6_e16p6",
+    "name": "Hochbeh\u00e4lter Steinh\u00fcbel, Austria",
+    "latitude": 48.5786,
+    "longitude": 16.5806,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "guangping_county_committee_h_n36p5_e114p9",
+    "name": "Guangping County Committee, Handan (\u90af\u90f8\u5e02\u5e7f\u5e73\u53bf\u59d4)",
+    "latitude": 36.484,
+    "longitude": 114.949,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "natural_resources_and_enviro_n19p3_e98p0",
+    "name": "Natural Resources and Environment Office, Mae Hongson, Thailand (\u0e2a\u0e33\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19\u0e17\u0e23\u0e31\u0e1e\u0e22\u0e32\u0e01\u0e23\u0e18\u0e23\u0e23\u0e21\u0e0a\u0e32\u0e15\u0e34\u0e41\u0e25\u0e30\u0e2a\u0e34\u0e48\u0e07\u0e41\u0e27\u0e14\u0e25\u0e49\u0e2d\u0e21\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e31\u0e14\u0e41\u0e21\u0e48\u0e2e\u0e48\u0e2d\u0e07\u0e2a\u0e2d\u0e19)",
+    "latitude": 19.3045,
+    "longitude": 97.9716,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "janakpur_nepal_n26p7_e85p9",
+    "name": "Janakpur, Nepal",
+    "latitude": 26.7398,
+    "longitude": 85.9285,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "limassol_traffic_cyprus_n34p7_e33p0",
+    "name": "Limassol Traffic, Cyprus (\u039b\u03b5\u03bc\u03b5\u03c3\u03cc\u03c2 - \u039a\u03c5\u03ba\u03bb\u03bf\u03c6\u03bf\u03c1\u03b9\u03b1\u03ba\u03cc\u03c2 \u03a3\u03c4\u03b1\u03b8\u03bc\u03cc\u03c2)",
+    "latitude": 34.7071,
+    "longitude": 33.0226,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "hermanus_overberg_south_afri_s34p2_e19p2",
+    "name": "Hermanus, Overberg, South Africa",
+    "latitude": -34.213,
+    "longitude": 19.213,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "camden_sydney_south_west_s34p0_e150p7",
+    "name": "Camden Sydney South-west",
+    "latitude": -34.0417,
+    "longitude": 150.6902,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "el_rio_rio_mesa_school_2_ven_n34p3_w119p1",
+    "name": "El Rio-Rio Mesa School #2, Ventura, California",
+    "latitude": 34.2524,
+    "longitude": -119.1432,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "centro_quintero_chile_s32p8_w71p5",
+    "name": "Centro Quintero, Chile",
+    "latitude": -32.7878,
+    "longitude": -71.5323,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "bydgoszcz_warszawska_poland_n53p1_e18p0",
+    "name": "Bydgoszcz-Warszawska, Poland",
+    "latitude": 53.1339,
+    "longitude": 17.9956,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "jiaxian_environmental_protec_n38p0_e110p5",
+    "name": "Jiaxian Environmental Protection Bureau, Yulin (\u6986\u6797\u4f73\u53bf\u73af\u4fdd\u5c40)",
+    "latitude": 38.0156,
+    "longitude": 110.4953,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "rusamilae_mueang_pattani_tha_n6p9_e101p2",
+    "name": "Rusamilae, Mueang, Pattani, Thailand (\u0e15.\u0e23\u0e39\u0e2a\u0e30\u0e21\u0e34\u0e41\u0e25 \u0e2d.\u0e40\u0e21\u0e37\u0e2d\u0e07 \u0e08.\u0e1b\u0e31\u0e15\u0e15\u0e32\u0e19\u0e35)",
+    "latitude": 6.8732,
+    "longitude": 101.2225,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "district_radiation_station_l_n29p7_e91p0",
+    "name": "District radiation station, Lhasa (\u62c9\u8428\u533a\u8f90\u5c04\u7ad9)",
+    "latitude": 29.6588,
+    "longitude": 90.9798,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "abu_dhabi_city_hamdan_street_n24p5_e54p4",
+    "name": "Abu Dhabi City/Hamdan Street, UAE",
+    "latitude": 24.4965,
+    "longitude": 54.3647,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "saltworks_naqi_nelson_mandel_s33p8_e25p7",
+    "name": "Saltworks-NAQI, Nelson Mandela Bay Metro, South Africa",
+    "latitude": -33.7638,
+    "longitude": 25.6834,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "mutdapilly_s27p8_e152p7",
+    "name": "Mutdapilly",
+    "latitude": -27.7528,
+    "longitude": 152.6509,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "keeler_cerro_gordo_road_inyo_n36p5_w117p9",
+    "name": "Keeler-Cerro Gordo Road, Inyo, California",
+    "latitude": 36.4879,
+    "longitude": -117.871,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "mar_lia_s_o_paulo_brazil_s22p2_w50p0",
+    "name": "Mar\u00edlia, S\u00e3o Paulo, Brazil",
+    "latitude": -22.1998,
+    "longitude": -49.96,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "voiron_urbain_france_n45p4_e5p6",
+    "name": "Voiron Urbain, France",
+    "latitude": 45.3602,
+    "longitude": 5.5894,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "cell_n22p0_e113p2",
+    "name": "\u9ad8\u680f\u5357\u6c34,  (\u73e0\u6d77\u5e02\u9ad8\u680f\u5357\u6c34)",
+    "latitude": 22.0307,
+    "longitude": 113.2491,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "nilai_negeri_sembilan_malays_n2p8_e101p8",
+    "name": "Nilai, Negeri Sembilan, Malaysia",
+    "latitude": 2.8217,
+    "longitude": 101.8115,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "tu_kritipur_nepal_n27p7_e85p3",
+    "name": "TU Kritipur, Nepal",
+    "latitude": 27.6817,
+    "longitude": 85.2893,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "bor_turkey_n37p9_e34p6",
+    "name": "Bor, Turkey",
+    "latitude": 37.8873,
+    "longitude": 34.5539,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "hambanathi_tongaat_ethekwini_s29p6_e31p1",
+    "name": "Hambanathi Tongaat, eThekwini Metro, South Africa",
+    "latitude": -29.5574,
+    "longitude": 31.1201,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "florey_canberra_s35p2_e149p0",
+    "name": "Florey, Canberra",
+    "latitude": -35.2206,
+    "longitude": 149.0435,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "colwood_city_hall_british_co_n48p4_w123p5",
+    "name": "Colwood City Hall, British Comlumbia, Canada",
+    "latitude": 48.4239,
+    "longitude": -123.4928,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "carabayllo_lima_peru_s11p9_w77p0",
+    "name": "Carabayllo, Lima, Peru",
+    "latitude": -11.9022,
+    "longitude": -77.0336,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "paray_le_fresil_03_rurale_au_n46p7_e3p6",
+    "name": "Paray-le-Fresil (03), Rurale, Auvergne, France",
+    "latitude": 46.6523,
+    "longitude": 3.6014,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "cell_n23p6_e115p5",
+    "name": "\u4e94\u534e\u6c34\u5be8,  (\u6885\u5dde\u5e02\u4e94\u534e\u6c34\u5be8)",
+    "latitude": 23.5547,
+    "longitude": 115.4652,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "provincial_health_office_loe_n17p5_e101p7",
+    "name": "Provincial Health Office, Loei, Thailand (\u0e2a\u0e33\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19\u0e2a\u0e32\u0e18\u0e32\u0e23\u0e13\u0e2a\u0e38\u0e02\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e31\u0e14\u0e40\u0e25\u0e22)",
+    "latitude": 17.4525,
+    "longitude": 101.7272,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "surkhet_nepal_n28p7_e81p5",
+    "name": "Surkhet, Nepal",
+    "latitude": 28.6785,
+    "longitude": 81.4729,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "aksaray_turkey_n38p4_e34p0",
+    "name": "Aksaray, Turkey",
+    "latitude": 38.3645,
+    "longitude": 34.0285,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "eskom_silobela_gert_sibande__s26p1_e30p1",
+    "name": "Eskom-Silobela, Gert Sibande, South Africa",
+    "latitude": -26.0862,
+    "longitude": 30.1106,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "sa_murray_darling_basin_lame_s35p4_e140p5",
+    "name": "SA Murray Darling Basin Lameroo",
+    "latitude": -35.3778,
+    "longitude": 140.5378,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "hickory_north_carolina_usa_n35p7_w81p4",
+    "name": "Hickory, North Carolina, USA",
+    "latitude": 35.73,
+    "longitude": -81.37,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "vialidad_chile_s45p4_w72p7",
+    "name": "Vialidad, Chile",
+    "latitude": -45.4068,
+    "longitude": -72.6963,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "sint_agatha_berchem_belgium_n50p9_e4p3",
+    "name": "Sint-agatha-berchem, Belgium",
+    "latitude": 50.858,
+    "longitude": 4.2883,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "jingtingshan_sub_station_xua_n31p0_e118p7",
+    "name": "Jingtingshan sub-station, Xuancheng (\u5ba3\u57ce\u656c\u4ead\u5c71\u5b50\u7ad9)",
+    "latitude": 30.9742,
+    "longitude": 118.7386,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "pasir_gudang_johor_malaysia_n1p5_e103p9",
+    "name": "Pasir Gudang, Johor, Malaysia",
+    "latitude": 1.4701,
+    "longitude": 103.8935,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "dhankuta_nepal_n27p0_e87p3",
+    "name": "Dhankuta, Nepal",
+    "latitude": 26.9807,
+    "longitude": 87.3439,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "igdir_turkey_n39p9_e44p1",
+    "name": "Igdir, Turkey",
+    "latitude": 39.9264,
+    "longitude": 44.0539,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "hostel_swartklip_south_afric_s25p0_e27p1",
+    "name": "Hostel, Swartklip, South Africa",
+    "latitude": -24.9784,
+    "longitude": 27.1406,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "lower_hunter_stockton_s32p9_e151p8",
+    "name": "Lower-hunter Stockton",
+    "latitude": -32.902,
+    "longitude": 151.7843,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "greenville_esc_south_carolin_n34p8_w82p4",
+    "name": "Greenville-ESC, South Carolina, USA",
+    "latitude": 34.8439,
+    "longitude": -82.4146,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "guarulhos_pimentas_s_o_paulo_s23p4_w46p4",
+    "name": "Guarulhos-Pimentas, S\u00e3o Paulo, Brazil",
+    "latitude": -23.4401,
+    "longitude": -46.41,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "avranches_campagne_ozone_par_n48p7_w1p4",
+    "name": "Avranches campagne ozone particules, France",
+    "latitude": 48.68,
+    "longitude": -1.3601,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "chicheng_north_mountain_zhan_n40p9_e115p8",
+    "name": "Chicheng North Mountain, Zhangjiakou (\u5f20\u5bb6\u53e3\u5e02\u8d64\u57ce\u5317\u5c71)",
+    "latitude": 40.919,
+    "longitude": 115.838,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "agricultural_office_rayong_t_n12p7_e101p3",
+    "name": "Agricultural Office, Rayong, Thailand (\u0e2a\u0e33\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19\u0e40\u0e01\u0e29\u0e15\u0e23\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e31\u0e14\u0e23\u0e30\u0e22\u0e2d\u0e07)",
+    "latitude": 12.6715,
+    "longitude": 101.2759,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "bakuo_street_lhasa_n29p7_e91p1",
+    "name": "Bakuo street, Lhasa (\u62c9\u8428\u516b\u5ed3\u8857)",
+    "latitude": 29.6514,
+    "longitude": 91.1319,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "patnos_turkey_n39p2_e42p9",
+    "name": "Patnos, Turkey",
+    "latitude": 39.2366,
+    "longitude": 42.853,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "lebone_alfred_nzo_south_afri_s25p6_e27p1",
+    "name": "Lebone, Alfred Nzo, South Africa",
+    "latitude": -25.5956,
+    "longitude": 27.1256,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "north_maclean_s27p8_e153p0",
+    "name": "North Maclean",
+    "latitude": -27.7708,
+    "longitude": 153.03,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "prince_george_plaza_400_brit_n53p9_w122p7",
+    "name": "Prince George Plaza 400, British Comlumbia, Canada",
+    "latitude": 53.9147,
+    "longitude": -122.7419,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "s_o_sebasti_o_s_o_paulo_braz_s23p8_w45p4",
+    "name": "S\u00e3o Sebasti\u00e3o, S\u00e3o Paulo, Brazil",
+    "latitude": -23.8052,
+    "longitude": -45.4001,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "schw_bische_alb_germany_n48p3_e9p2",
+    "name": "Schw\u00e4bische Alb, Germany",
+    "latitude": 48.3458,
+    "longitude": 9.2076,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "suining_n30p5_e105p6",
+    "name": "Suining (\u9042\u5b81)",
+    "latitude": 30.5328,
+    "longitude": 105.5929,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "prachuap_khiri_khan_gaia_sta_n11p8_e99p8",
+    "name": "Prachuap Khiri Khan - Gaia Station 10, Thailand",
+    "latitude": 11.8003,
+    "longitude": 99.7906,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "ngari_station_ngari_sanai_n32p5_e80p1",
+    "name": "Ngari Station, Ngari Sanai (\u963f\u91cc\u5730\u533a\u963f\u91cc\u76d1\u6d4b\u7ad9)",
+    "latitude": 32.5,
+    "longitude": 80.1161,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "mus_turkey_n38p7_e41p5",
+    "name": "Mus, Turkey",
+    "latitude": 38.7486,
+    "longitude": 41.5095,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "wallacedene_naqi_city_of_cap_s33p9_e18p7",
+    "name": "Wallacedene-NAQI, City of Cape Town, South Africa",
+    "latitude": -33.8572,
+    "longitude": 18.7258,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "churchill_s38p3_e146p4",
+    "name": "Churchill",
+    "latitude": -38.3043,
+    "longitude": 146.4149,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "mcalester_oklahoma_usa_n34p9_w95p8",
+    "name": "McAlester, Oklahoma, USA",
+    "latitude": 34.9061,
+    "longitude": -95.7941,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "arica_chile_s18p5_w70p3",
+    "name": "Arica, Chile",
+    "latitude": -18.4768,
+    "longitude": -70.2879,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "offenbach_untere_grenzstra_e_n50p1_e8p8",
+    "name": "Offenbach-Untere Grenzstra\u00dfe, Germany",
+    "latitude": 50.1015,
+    "longitude": 8.7848,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "dongli_heping_road_haerbin_n45p7_e126p6",
+    "name": "Dongli Heping Road, Haerbin (\u54c8\u5c14\u6ee8\u52a8\u529b\u548c\u5e73\u8def)",
+    "latitude": 45.7258,
+    "longitude": 126.646,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "sukhothai_thammathirat_open__n13p9_e100p5",
+    "name": "Sukhothai Thammathirat Open University, Nonthaburi, Thailand (\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e2a\u0e38\u0e42\u0e02\u0e17\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e32\u0e18\u0e34\u0e23\u0e32\u0e0a)",
+    "latitude": 13.9079,
+    "longitude": 100.5356,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "dhangadhi_nepal_n28p7_e80p6",
+    "name": "Dhangadhi, Nepal",
+    "latitude": 28.7041,
+    "longitude": 80.5945,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "saad_al_abdullah_kuwait_n29p3_e47p7",
+    "name": "Saad Al-Abdullah, Kuwait",
+    "latitude": 29.3195,
+    "longitude": 47.7358,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "kaw_ni_nord_mayotte_france_s12p8_e45p2",
+    "name": "Kaw\u00e9ni Nord, Mayotte, France",
+    "latitude": -12.7612,
+    "longitude": 45.2262,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "south_east_lls_cooma_s36p2_e149p1",
+    "name": "South East LLS Cooma",
+    "latitude": -36.2225,
+    "longitude": 149.1335,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "simi_valley_cochran_street_v_n34p3_w118p7",
+    "name": "Simi Valley - Cochran Street, Ventura, California",
+    "latitude": 34.2764,
+    "longitude": -118.6838,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "diadema_s_o_paulo_brazil_s23p7_w46p6",
+    "name": "Diadema, S\u00e3o Paulo, Brazil",
+    "latitude": -23.6859,
+    "longitude": -46.6116,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "r_sweden_n57p4_e11p9",
+    "name": "R\u00e5\u00f6, Sweden",
+    "latitude": 57.3937,
+    "longitude": 11.9142,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "ichinoki_ise_mie_japan_n34p5_e136p7",
+    "name": "Ichinoki, Ise, Mie, Japan (\u4f0a\u52e2\u539a\u751f\u4e2d\u5b66\u6821\u4f0a\u52e2\u5e02)",
+    "latitude": 34.5015,
+    "longitude": 136.7094,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "regional_environmental_offic_n13p5_e99p8",
+    "name": "Regional Environmental Office 8, Thailand (\u0e2a\u0e33\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19\u0e2a\u0e34\u0e48\u0e07\u0e41\u0e27\u0e14\u0e25\u0e49\u0e2d\u0e21\u0e20\u0e32\u0e04\u0e17\u0e35\u0e48 8 \u0e23\u0e32\u0e0a\u0e1a\u0e38\u0e23\u0e35)",
+    "latitude": 13.5234,
+    "longitude": 99.8141,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "r_k_puram_delhi_delhi_india_n28p6_e77p2",
+    "name": "R.K. Puram, Delhi, Delhi, India",
+    "latitude": 28.5648,
+    "longitude": 77.1744,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "king_abdullah_ii_industrial__n31p8_e36p0",
+    "name": "King Abdullah II Industrial Area, Amman, Jordan (\ufee3\ufeaa\ufbfe\ufee8\ufe94 \u0627\ufedf\ufee4\ufee0\ufeda \ufecb\ufe92\ufeaa\ufdf2 \u0627\ufedf\ufe9c\ufe8e\ufee7\ufef2 \u0627\ufedf\ufebc\ufee8\ufe8e\ufecb\ufbff\ufe94/\ufeb3\ufea4\ufe8e\u0628)",
+    "latitude": 31.846,
+    "longitude": 36.0127,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "gompo_buffalo_city_metro_sou_s33p0_e27p8",
+    "name": "Gompo, Buffalo City Metro, South Africa",
+    "latitude": -33.0149,
+    "longitude": 27.8493,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "wagga_wagga_nth_south_west_s_s35p1_e147p4",
+    "name": "Wagga Wagga Nth South-west Slopes",
+    "latitude": -35.1044,
+    "longitude": 147.3605,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "millington_maryland_usa_n39p3_w75p8",
+    "name": "Millington, Maryland, USA",
+    "latitude": 39.3052,
+    "longitude": -75.7972,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "san_carlos_chile_s36p5_w72p0",
+    "name": "San Carlos, Chile",
+    "latitude": -36.4611,
+    "longitude": -71.9714,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "nedre_langgate_tonsberg_norw_n59p3_e10p4",
+    "name": "Nedre Langgate, Tonsberg, Norway",
+    "latitude": 59.2637,
+    "longitude": 10.4112,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "guangming_shenzhen_n22p7_e114p4",
+    "name": "Guangming, Shenzhen (\u5149\u660e\u533a \u5149\u660e\u8857\u9053)",
+    "latitude": 22.7233,
+    "longitude": 114.4173,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "nakhonsawan_irrigation_nakho_n15p7_e100p1",
+    "name": "Nakhonsawan Irrigation , Nakhon Sawan, Thailand (\u0e42\u0e04\u0e23\u0e07\u0e01\u0e32\u0e23\u0e0a\u0e25\u0e1b\u0e23\u0e30\u0e17\u0e32\u0e19\u0e19\u0e04\u0e23\u0e2a\u0e27\u0e23\u0e23\u0e04\u0e4c)",
+    "latitude": 15.6862,
+    "longitude": 100.1106,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "birendra_school_bhaktapur_ne_n27p7_e85p4",
+    "name": "Birendra School, Bhaktapur, Nepal",
+    "latitude": 27.6738,
+    "longitude": 85.4175,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "bitlis_turkey_n38p4_e42p1",
+    "name": "Bitlis, Turkey",
+    "latitude": 38.4094,
+    "longitude": 42.1112,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "eskom_majuba_gert_sibande_so_s27p1_e29p8",
+    "name": "Eskom-Majuba, Gert Sibande, South Africa",
+    "latitude": -27.1127,
+    "longitude": 29.8002,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "port_macquarie_bushfire_emer_s31p4_e152p9",
+    "name": "Port Macquarie Bushfire Emergency - Port Macquarie",
+    "latitude": -31.4475,
+    "longitude": 152.8771,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "grand_portage_minnesota_usa_n48p0_w89p7",
+    "name": "Grand Portage, Minnesota, USA",
+    "latitude": 47.9721,
+    "longitude": -89.6908,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "eme_f_chile_s28p5_w71p2",
+    "name": "Eme F, Chile",
+    "latitude": -28.4664,
+    "longitude": -71.2215,
+    "source": "waqi_global",
+    "region": "region_1"
+  },
+  {
+    "id": "plessis_la_basse_loire_loire_n47p3_w2p1",
+    "name": "Plessis, la Basse-Loire, Loire, France",
+    "latitude": 47.3189,
+    "longitude": -2.0669,
+    "source": "waqi_global",
+    "region": "region_2"
+  },
+  {
+    "id": "haitang_bay_sanya_n18p3_e109p7",
+    "name": "Haitang Bay, Sanya (\u4e09\u4e9a\u6d77\u68e0\u6e7e)",
+    "latitude": 18.2903,
+    "longitude": 109.7119,
+    "source": "waqi_global",
+    "region": "region_3"
+  },
+  {
+    "id": "kota_kinabalu_sabah_malaysia_n5p9_e116p0",
+    "name": "Kota Kinabalu, Sabah, Malaysia",
+    "latitude": 5.8937,
+    "longitude": 116.0433,
+    "source": "waqi_global",
+    "region": "region_4"
+  },
+  {
+    "id": "simara_nepal_n27p2_e85p0",
+    "name": "Simara, Nepal",
+    "latitude": 27.1567,
+    "longitude": 84.9978,
+    "source": "waqi_global",
+    "region": "region_5"
+  },
+  {
+    "id": "yozgat_turkey_n39p8_e34p8",
+    "name": "Yozgat, Turkey",
+    "latitude": 39.8183,
+    "longitude": 34.8057,
+    "source": "waqi_global",
+    "region": "region_6"
+  },
+  {
+    "id": "steelpoort_sekhukhune_south__s24p7_e30p1",
+    "name": "Steelpoort, Sekhukhune, South Africa",
+    "latitude": -24.7315,
+    "longitude": 30.1344,
+    "source": "waqi_global",
+    "region": "region_7"
+  },
+  {
+    "id": "scottsdale_s41p2_e147p5",
+    "name": "Scottsdale",
+    "latitude": -41.162,
+    "longitude": 147.515,
+    "source": "waqi_global",
+    "region": "region_8"
+  },
+  {
+    "id": "melbourne_brevard_florida_us_n28p1_w80p6",
+    "name": "Melbourne, Brevard, Florida, USA",
+    "latitude": 28.0536,
+    "longitude": -80.6286,
+    "source": "waqi_global",
+    "region": "region_0"
+  },
+  {
+    "id": "cuncumen_chile_s31p9_w70p6",
+    "name": "Cuncumen , Chile",
+    "latitude": -31.8893,
+    "longitude": -70.6293,
+    "source": "waqi_global",
+    "region": "region_1"
+  }
+]

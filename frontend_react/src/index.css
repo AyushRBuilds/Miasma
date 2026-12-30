@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+:root {
+  --miasma-obsidian: #051f20;
+  --miasma-jade: #0b2b26;
+  --miasma-charcoal: #163832;
+  --miasma-brunswick: #105243;
+  --miasma-sage: #8eb69b;
+  --miasma-dew: #daf1de;
+  --miasma-cream: #faf7ee;
+  --miasma-maize: #f8e347;
+  --miasma-sinopia: #d7340b;
+  --miasma-bordo: #6c151e;
+}
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #f2f6f3;
+    background-image:
+      radial-gradient(ellipse 75% 48% at 8% -4%, rgba(218, 241, 222, 0.72), transparent 56%),
+      radial-gradient(ellipse 65% 42% at 94% 2%, rgba(248, 227, 71, 0.14), transparent 50%),
+      radial-gradient(ellipse 55% 45% at 50% 100%, rgba(16, 82, 67, 0.08), transparent 60%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #051f20;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Restorative botanical alabaster card surface */
+.miasma-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(214, 226, 218, 0.95);
+  box-shadow:
+    0 1px 2px rgba(5, 31, 32, 0.03),
+    0 16px 36px -20px rgba(5, 31, 32, 0.12);
+}
+
+/* Warm vanilla cream accent surface */
+.miasma-cream {
+  background: linear-gradient(155deg, rgba(253, 251, 243, 0.98), rgba(248, 244, 229, 0.94));
+  border: 1px solid rgba(224, 221, 174, 0.72);
+  box-shadow:
+    0 1px 2px rgba(5, 31, 32, 0.03),
+    0 14px 32px -18px rgba(16, 82, 67, 0.10);
+}
+
+/* Signature Evergreen Obsidian focal container */
+.miasma-obsidian {
+  background: linear-gradient(160deg, #051f20 0%, #0b2b26 100%);
+  border: 1px solid rgba(142, 182, 155, 0.18);
+  color: #f8faf9;
+  box-shadow: 0 22px 44px -18px rgba(5, 31, 32, 0.48);
+}
+
+/* Nested dark forest charcoal sub-panel inside obsidian cards */
+.miasma-charcoal {
+  background: rgba(22, 56, 50, 0.74);
+  border: 1px solid rgba(218, 241, 222, 0.12);
+}
+
+/* Frosted floating orbs / header / popovers over light maps */
+.miasma-glass {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 12px 30px -10px rgba(5, 31, 32, 0.18),
+    0 2px 8px rgba(5, 31, 32, 0.06);
+}
+
+/* Bottom 3-card dock surface floating over the full-bleed map */
+.miasma-dock-glass {
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 18px 40px -14px rgba(5, 31, 32, 0.22),
+    0 2px 8px rgba(5, 31, 32, 0.06);
+}
+
+/* Airy botanical desaturated Leaflet canvas */
+.leaflet-container {
+  background: #e6efe9;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.miasma-light-tiles .leaflet-tile-pane {
+  filter: saturate(0.46) contrast(0.92) brightness(1.03) hue-rotate(-6deg);
+}
+
+/* Keep Leaflet attribution cleanly padded inside rounded map cards */
+.leaflet-control-attribution {
+  margin: 0 12px 8px 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 2px 8px !important;
+  font-size: 10px !important;
+  color: rgba(5, 31, 32, 0.65) !important;
+  border: 1px solid rgba(214, 226, 218, 0.85) !important;
+}
+
+/* Subtle pulsing marker for active pin */
+@keyframes miasmaPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.miasma-pin-pulse {
+  animation: miasmaPulse 2.4s ease-out infinite;
+}
+
+/* Clean Leaflet zoom pills */
+.leaflet-control-zoom {
+  border: 1px solid rgba(214, 226, 218, 0.95) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -8px rgba(5, 31, 32, 0.20) !important;
+}
+
+.leaflet-control-zoom a {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #051f20 !important;
+  border-bottom: 1px solid rgba(214, 226, 218, 0.8) !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+  font-weight: 600 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: #daf1de !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #051f20;
+  color: #f4f9f5;
+  border-radius: 14px;
+  border: 1px solid rgba(142, 182, 155, 0.25);
+  box-shadow: 0 14px 32px -10px rgba(5, 31, 32, 0.45);
+}
+
+.leaflet-popup-tip {
+  background: #051f20;
+}
+
+/* Crisp custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #eaf1ec;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b7ccc0;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8eb69b;
+}
+
+/* Hide scrollbars on horizontal pill carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

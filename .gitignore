@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.local
+
+# Node / Vite frontend
+frontend_react/node_modules/
+frontend_react/dist/
+frontend_react/.vite/
+npm-debug.log*
+
+# Heavy tuner caches & local demo state
+benchmarks/.tuner_cache/
+backend/demo/.state.json
+benchmarks/demo_worli/.state.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

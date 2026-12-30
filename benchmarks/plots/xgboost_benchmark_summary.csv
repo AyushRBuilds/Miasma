@@ -1,0 +1,9 @@
+model,all_rmse,all_mae,all_r2,meas_rmse,meas_mae,meas_r2,note
+STL-CNN-BiLSTM-AM (saved v1),5.9452,4.2941,0.6983,6.1985,4.5112,0.6216,"7x16 seq, tuned w/ 2025 val"
+Naive Persistence (y_hat=y[t-1]),4.0773,2.0084,0.8581,4.3253,2.2353,0.8157,baseline
+"XGBoost (raw, 16 feats @ t-1)",7.5527,5.1267,0.5131,7.851,5.3632,0.3929,n_trees=150
+"XGBoost (raw, 7x16 flat window)",6.7863,4.9017,0.6069,7.038,5.0797,0.5121,n_trees=79
+"XGBoost (raw, 69 rich feats)",6.2667,4.5605,0.6648,6.4592,4.6931,0.5891,n_trees=238
+"XGBoost (delta, 16 feats @ t-1)",4.2896,2.5666,0.8429,4.4771,2.6604,0.8026,n_trees=176
+"XGBoost (delta, 7x16 flat window)",4.212,2.542,0.8486,4.4438,2.7187,0.8055,n_trees=118
+"XGBoost (delta, 69 rich feats)",5.6298,3.7793,0.7295,5.8511,3.9417,0.6628,n_trees=327

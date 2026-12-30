@@ -1,0 +1,92 @@
+{
+  "station": "worli",
+  "architecture": "STL-CNN-BiLSTM-AM",
+  "paper_reference": "Sreenivasulu & Rayalu (2024), Asian J. Atmos. Environ. 18:25",
+  "restored_from": "v1_trial_06",
+  "target": "PM2.5",
+  "feature_cols": [
+    "PM10",
+    "NO2",
+    "SO2",
+    "RH",
+    "WS",
+    "WD",
+    "AT",
+    "seasonal",
+    "resid",
+    "PM2.5_lag1",
+    "PM2.5_lag2",
+    "PM2.5_lag3",
+    "PM2.5_lag4",
+    "PM2.5_lag5",
+    "PM2.5_lag6",
+    "PM2.5_lag7"
+  ],
+  "feature_count": 16,
+  "window_size": 7,
+  "stl_period": 365,
+  "stl_mode": "fast",
+  "keep_all_stl": false,
+  "pearson_threshold": 0.2,
+  "train_years": "2021-2024",
+  "test_year": "2025",
+  "train_samples": 1447,
+  "test_samples": 364,
+  "metrics": {
+    "rmse_ug_m3": 5.9452,
+    "mae_ug_m3": 4.2941,
+    "r2": 0.6983
+  },
+  "naive_persistence_baseline": {
+    "rmse_ug_m3": 4.0773,
+    "mae_ug_m3": 2.0084,
+    "r2": 0.8581
+  },
+  "metrics_measured_only": {
+    "rmse_ug_m3": 6.1985,
+    "mae_ug_m3": 4.5112,
+    "r2": 0.6216
+  },
+  "naive_persistence_measured_only": {
+    "rmse_ug_m3": 4.3253,
+    "mae_ug_m3": 2.2353,
+    "r2": 0.8157
+  },
+  "best_hyperparameters": {
+    "conv_filters": 128,
+    "conv_kernel_size": 2,
+    "conv_activation": "leaky_relu",
+    "conv_l2": 0.0001,
+    "bilstm_units": 64,
+    "dropout_rate": 0.1,
+    "learning_rate": 0.0002554705805046948,
+    "window_size": 7,
+    "batch_size": 32
+  },
+  "pearson_correlations_train": {
+    "PM10": 0.82038,
+    "NO": -0.136769,
+    "NO2": 0.508634,
+    "NH3": 0.087378,
+    "SO2": 0.245431,
+    "NOx": -0.085003,
+    "CO": 0.092,
+    "Benzene": -0.154291,
+    "RH": -0.509398,
+    "WS": -0.333046,
+    "WD": -0.314533,
+    "SR": -0.045227,
+    "BP": 0.02248,
+    "AT": -0.307294,
+    "trend": 0.192299,
+    "seasonal": 0.804517,
+    "resid": 0.289766,
+    "PM2.5_lag1": 0.904896,
+    "PM2.5_lag2": 0.82715,
+    "PM2.5_lag3": 0.781107,
+    "PM2.5_lag4": 0.756791,
+    "PM2.5_lag5": 0.73471,
+    "PM2.5_lag6": 0.728468,
+    "PM2.5_lag7": 0.725191
+  }
+}
