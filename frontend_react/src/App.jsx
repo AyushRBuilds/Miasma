@@ -56,6 +56,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [slowLoad, setSlowLoad] = useState(false);
   const [error, setError] = useState("");
+  const [retryTick, setRetryTick] = useState(0);
   const [insightsOpen, setInsightsOpen] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(() => {
     try {
@@ -133,7 +134,7 @@ export default function App() {
       cancelled = true;
       controller.abort();
     };
-  }, [location]);
+  }, [location, retryTick]);
 
   useEffect(() => {
     if (!loading || current) {
@@ -172,14 +173,24 @@ export default function App() {
         }`}
       >
         {error && (
-          <div className="flex items-start gap-2.5 rounded-2xl border border-[#D7340B]/35 bg-orange-50 p-4 text-sm text-[#D7340B]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-              <p className="font-bold">Backend request error</p>
-              <p className="text-xs opacity-90">
-                {error} — Ensure FastAPI is running at <code className="rounded bg-white px-1.5 py-0.5 text-[#051F20]">{api.baseUrl}</code>.
-              </p>
+          <div className="flex items-start justify-between gap-3 overflow-hidden rounded-2xl border border-[#D7340B]/35 bg-orange-50 p-4 text-sm text-[#D7340B]">
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <p className="font-bold">Backend request error</p>
+                <p className="mt-0.5 text-xs leading-relaxed opacity-90 [overflow-wrap:anywhere]">
+                  {error} — Ensure FastAPI is running at{" "}
+                  <code className="rounded bg-white px-1.5 py-0.5 text-[#051F20]">{api.baseUrl}</code>.
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setRetryTick((n) => n + 1)}
+              className="shrink-0 cursor-pointer rounded-full border border-[#D7340B]/35 bg-white px-3 py-1 text-xs font-semibold text-[#D7340B] transition hover:bg-[#D7340B] hover:text-white"
+            >
+              Retry
+            </button>
           </div>
         )}
 
@@ -219,6 +230,22 @@ export default function App() {
                       : "Loading live CPCB, OpenAQ, WAQI & 70 regional XGBoost models..."}
                   </span>
                 </div>
+              ) : !current ? (
+                <div className="miasma-dock-glass col-span-3 flex items-center justify-between gap-4 rounded-[24px] px-6 py-8 text-xs text-[#163832]">
+                  <div className="flex items-center gap-2.5">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-[#D7340B]" />
+                    <span>
+                      Live telemetry is temporarily unavailable (upstream provider rate-limited or unreachable). Please retry in a moment.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRetryTick((n) => n + 1)}
+                    className="shrink-0 cursor-pointer rounded-full bg-[#051F20] px-4 py-1.5 text-xs font-semibold text-[#FAF7EE] transition hover:bg-[#105243]"
+                  >
+                    Retry
+                  </button>
+                </div>
               ) : (
                 <>
                   <AqiGaugeCard
@@ -255,6 +282,20 @@ export default function App() {
                       ? "Waking up live server (~45s on first load)..."
                       : "Loading live telemetry & 70 XGBoost models..."}
                   </span>
+                </div>
+              ) : !current ? (
+                <div className="miasma-card col-span-3 flex flex-col items-center justify-center gap-3 rounded-[24px] px-4 py-10 text-center text-xs text-[#163832]">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-[#D7340B]" />
+                    <span>Live telemetry is temporarily unavailable.</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRetryTick((n) => n + 1)}
+                    className="cursor-pointer rounded-full bg-[#051F20] px-4 py-1.5 text-xs font-semibold text-[#FAF7EE] transition hover:bg-[#105243]"
+                  >
+                    Retry
+                  </button>
                 </div>
               ) : (
                 <>

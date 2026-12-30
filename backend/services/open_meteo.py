@@ -8,7 +8,7 @@ import math
 import threading
 import time
 from contextlib import asynccontextmanager
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, AsyncIterator
 
 import httpx
@@ -17,6 +17,7 @@ import numpy as np
 from backend.config import (
     CACHE_TTL_SECONDS,
     HTTP_TIMEOUT_SECONDS,
+    NOMINATIM_USER_AGENT,
     OPEN_METEO_AQ_URL,
     OPEN_METEO_FORECAST_WEATHER_URL,
     POLLUTANTS,
@@ -27,6 +28,10 @@ logger = logging.getLogger("miasma.open_meteo")
 
 AQ_VARS = "pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide,ozone"
 WX_VARS = "temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,surface_pressure"
+METNO_FORECAST_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+IST_TZ = timezone(timedelta(hours=5, minutes=30))
+# Shared free cloud IPs (e.g. Render Free) hit Open-Meteo per-IP quotas easily; cache 30 min minimum.
+EFFECTIVE_TTL_SECONDS = max(CACHE_TTL_SECONDS, 1800)
 
 
 class UpstreamAPIError(RuntimeError):
@@ -82,7 +87,7 @@ def _mean_safe(values: list[float | None]) -> float | None:
 class OpenMeteoClient:
     """Async client for Open-Meteo live/historical air quality and 7-day weather forecasts."""
 
-    def __init__(self, ttl_seconds: int = CACHE_TTL_SECONDS, timeout: float = HTTP_TIMEOUT_SECONDS):
+    def __init__(self, ttl_seconds: int = EFFECTIVE_TTL_SECONDS, timeout: float = HTTP_TIMEOUT_SECONDS):
         self.cache = TTLCache(ttl_seconds=ttl_seconds)
         self.timeout = timeout
         self._inflight: dict[str, asyncio.Lock] = {}
@@ -142,15 +147,37 @@ class OpenMeteoClient:
                     payload = resp.json()
                     self.cache.set(cache_key, payload)
                     return payload
+                except httpx.HTTPStatusError as exc:
+                    last_exc = exc
+                    status = exc.response.status_code
+                    if status == 429:
+                        retry_after_raw = exc.response.headers.get("Retry-After", "").strip()
+                        try:
+                            retry_after = float(retry_after_raw)
+                        except ValueError:
+                            retry_after = 999.0
+                        # Skip pointless short retries on hard 429 limits so fallback providers kick in fast.
+                        if attempt == 0 and 0 < retry_after <= 3.0:
+                            await asyncio.sleep(retry_after)
+                            continue
+                        break
+                    if attempt == 0 and status >= 500:
+                        await asyncio.sleep(0.5)
+                        continue
+                    break
                 except Exception as exc:
                     last_exc = exc
                     if attempt == 0:
                         await asyncio.sleep(0.35)
             stale = self.cache.get(cache_key, allow_stale=True)
             if stale is not None:
-                logger.warning("Open-Meteo request failed (%s); returning stale cached data.", last_exc)
+                logger.warning("Open-Meteo request failed (%s); returning stale cached data.", type(last_exc).__name__)
                 return stale
-            raise UpstreamAPIError(f"Open-Meteo request failed: {last_exc}") from last_exc
+            if isinstance(last_exc, httpx.HTTPStatusError):
+                status = last_exc.response.status_code
+                reason = "rate limited" if status == 429 else f"HTTP {status}"
+                raise UpstreamAPIError(f"Open-Meteo temporarily unavailable ({reason}).") from last_exc
+            raise UpstreamAPIError(f"Open-Meteo request failed ({type(last_exc).__name__}).") from last_exc
 
     async def get_live_and_recent_aq(self, lat: float, lon: float) -> dict[str, Any]:
         """Fetch live Day-0 pollutant concentrations and last 7 daily averages."""
@@ -280,24 +307,100 @@ class OpenMeteoClient:
             "hourly_24h": hourly_24h,
         }
 
-    async def get_weather_context(self, lat: float, lon: float) -> dict[str, Any]:
-        """Fetch live weather + daily weather covering past 7 days and next 7 days."""
-        rlat, rlon = _round_coord(lat), _round_coord(lon)
-        cache_key = f"wx:{rlat}:{rlon}"
-        payload = await self._get_json(
-            OPEN_METEO_FORECAST_WEATHER_URL,
-            {
-                "latitude": lat,
-                "longitude": lon,
-                "current": WX_VARS,
-                "hourly": WX_VARS,
-                "past_days": 7,
-                "forecast_days": 8,
-                "wind_speed_unit": "ms",
-                "timezone": TIMEZONE,
-            },
-            cache_key,
+    async def _fetch_metno_weather(self, lat: float, lon: float) -> dict[str, Any]:
+        """Independent keyless backup weather provider (MET Norway Locationforecast 2.0)."""
+        client = self._get_client()
+        resp = await client.get(
+            METNO_FORECAST_URL,
+            params={"lat": round(float(lat), 4), "lon": round(float(lon), 4)},
+            headers={"User-Agent": NOMINATIM_USER_AGENT},
         )
+        resp.raise_for_status()
+        payload = resp.json()
+        timeseries = (payload.get("properties") or {}).get("timeseries") or []
+        if not timeseries:
+            raise UpstreamAPIError("MET Norway backup returned empty timeseries.")
+
+        buckets: dict[str, dict[str, list[float | None]]] = {}
+        current_weather: dict[str, float | None] | None = None
+        for entry in timeseries:
+            ts_raw = str(entry.get("time") or "")
+            details = ((entry.get("data") or {}).get("instant") or {}).get("details") or {}
+            at = _safe_float(details.get("air_temperature"))
+            rh = _safe_float(details.get("relative_humidity"))
+            ws = _safe_float(details.get("wind_speed"))
+            wd = _safe_float(details.get("wind_from_direction"))
+            bp = _safe_float(details.get("air_pressure_at_sea_level"))
+            if current_weather is None:
+                current_weather = {"at": at, "rh": rh, "ws": ws, "wd": wd, "bp": bp}
+            try:
+                dt = datetime.fromisoformat(ts_raw.replace("Z", "+00:00")).astimezone(IST_TZ)
+                day = dt.date().isoformat()
+            except ValueError:
+                continue
+            dm = buckets.setdefault(day, {"at": [], "rh": [], "ws": [], "wd": [], "bp": []})
+            dm["at"].append(at)
+            dm["rh"].append(rh)
+            dm["ws"].append(ws)
+            dm["wd"].append(wd)
+            dm["bp"].append(bp)
+
+        if current_weather is None:
+            current_weather = {"at": None, "rh": None, "ws": None, "wd": None, "bp": None}
+
+        daily_by_date: dict[str, dict[str, float]] = {}
+        for day, dm in sorted(buckets.items()):
+            wd_clean = [float(v) for v in dm["wd"] if v is not None]
+            at_m = _mean_safe(dm["at"])
+            rh_m = _mean_safe(dm["rh"])
+            ws_m = _mean_safe(dm["ws"])
+            bp_m = _mean_safe(dm["bp"])
+            daily_by_date[day] = {
+                "at": float(at_m if at_m is not None else 27.0),
+                "rh": float(rh_m if rh_m is not None else 65.0),
+                "ws": float(ws_m if ws_m is not None else 2.0),
+                "wd": float(_circular_mean(wd_clean)) if wd_clean else 270.0,
+                "bp": float(bp_m if bp_m is not None else 1010.0),
+            }
+
+        logger.info("Served weather forecast from MET Norway backup (Open-Meteo unavailable).")
+        return {"current": current_weather, "daily_by_date": daily_by_date}
+
+    async def get_weather_context(self, lat: float, lon: float) -> dict[str, Any]:
+        """Fetch live + 7-day weather (Open-Meteo primary, MET Norway keyless backup on 429/outage)."""
+        rlat, rlon = _round_coord(lat), _round_coord(lon)
+        parsed_key = f"wx_ctx:{rlat}:{rlon}"
+        cached_parsed = self.cache.get(parsed_key)
+        if cached_parsed is not None:
+            return cached_parsed
+
+        cache_key = f"wx:{rlat}:{rlon}"
+        try:
+            payload = await self._get_json(
+                OPEN_METEO_FORECAST_WEATHER_URL,
+                {
+                    "latitude": lat,
+                    "longitude": lon,
+                    "current": WX_VARS,
+                    "hourly": WX_VARS,
+                    "forecast_days": 8,
+                    "wind_speed_unit": "ms",
+                    "timezone": TIMEZONE,
+                },
+                cache_key,
+            )
+        except UpstreamAPIError as om_exc:
+            logger.warning("%s Trying MET Norway backup weather provider.", om_exc)
+            try:
+                backup_result = await self._fetch_metno_weather(lat, lon)
+                self.cache.set(parsed_key, backup_result)
+                return backup_result
+            except Exception as met_exc:
+                stale_parsed = self.cache.get(parsed_key, allow_stale=True)
+                if stale_parsed is not None:
+                    logger.warning("MET Norway backup failed (%s); returning stale weather.", type(met_exc).__name__)
+                    return stale_parsed
+                raise om_exc from met_exc
 
         cur = payload.get("current", {})
         current_weather = {
@@ -348,7 +451,9 @@ class OpenMeteoClient:
                     k: float(v) if v is not None else 0.0 for k, v in current_weather.items()
                 }
 
-        return {"current": current_weather, "daily_by_date": daily_by_date}
+        result = {"current": current_weather, "daily_by_date": daily_by_date}
+        self.cache.set(parsed_key, result)
+        return result
 
     async def get_batch_pm25(self, points: list[tuple[float, float]]) -> list[float | None]:
         """Fetch current PM2.5 (µg/m³) for multiple route coordinates in a single HTTP call."""
