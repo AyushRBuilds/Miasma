@@ -65,14 +65,6 @@ export default function App() {
       return false;
     }
   });
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem("miasma:theme");
-      return saved === "dark" || saved === "outdoor" ? saved : "light";
-    } catch {
-      return "light";
-    }
-  });
 
   useEffect(() => {
     try {
@@ -81,27 +73,6 @@ export default function App() {
       // ignore storage errors in restricted browsing contexts
     }
   }, [navCollapsed]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "light") {
-      delete root.dataset.theme;
-    } else {
-      root.dataset.theme = theme;
-    }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute(
-        "content",
-        theme === "dark" ? "#041415" : theme === "outdoor" ? "#FFFFFF" : "#051F20"
-      );
-    }
-    try {
-      localStorage.setItem("miasma:theme", theme);
-    } catch {
-      // ignore storage errors in restricted browsing contexts
-    }
-  }, [theme]);
 
   useEffect(() => {
     Promise.all([api.health(), api.stations()])
@@ -199,8 +170,6 @@ export default function App() {
         onOpenInsights={() => setInsightsOpen(true)}
         collapsed={navCollapsed}
         onToggleCollapse={() => setNavCollapsed((v) => !v)}
-        theme={theme}
-        onChangeTheme={setTheme}
       />
 
       <main
