@@ -27,6 +27,8 @@ from backend.services.open_meteo import OpenMeteoClient, TTLCache, UpstreamAPIEr
 from backend.services.waqi import WAQIClient, idw_interpolate_field, idw_interpolate_pm25
 
 logger = logging.getLogger("miasma.routing")
+PHOTON_GEOCODE_URL = "https://photon.komoot.io/api/"
+OPEN_METEO_GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
 
 _HIGH_EMISSION_TOKENS: tuple[str, ...] = (
     "expressway",
@@ -393,6 +395,63 @@ class RoutingService:
             else:
                 self._inflight_counts[key] = remaining
 
+    async def _geocode_photon(self, client: httpx.AsyncClient, clean_q: str, limit: int) -> list[dict[str, Any]]:
+        """Free keyless OSM-based backup geocoder (handles cloud IPs better than public Nominatim)."""
+        resp = await client.get(
+            PHOTON_GEOCODE_URL,
+            params={"q": clean_q, "limit": limit, "lat": 19.076, "lon": 72.8777},
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        features = payload.get("features") or []
+        results: list[dict[str, Any]] = []
+        for feat in features:
+            coords = (feat.get("geometry") or {}).get("coordinates") or []
+            if len(coords) < 2:
+                continue
+            props = feat.get("properties") or {}
+            parts = [props.get("name"), props.get("street"), props.get("city") or props.get("county"), props.get("state"), props.get("country")]
+            dedup: list[str] = []
+            for p in parts:
+                s = str(p).strip() if p else ""
+                if s and s.lower() not in {d.lower() for d in dedup}:
+                    dedup.append(s)
+            display_name = ", ".join(dedup) or clean_q
+            results.append(
+                {
+                    "display_name": display_name,
+                    "latitude": float(coords[1]),
+                    "longitude": float(coords[0]),
+                    "type": str(props.get("osm_value") or props.get("type") or "place"),
+                }
+            )
+        return results
+
+    async def _geocode_open_meteo(self, client: httpx.AsyncClient, clean_q: str, limit: int) -> list[dict[str, Any]]:
+        """Secondary keyless city/place geocoder fallback."""
+        resp = await client.get(
+            OPEN_METEO_GEOCODE_URL,
+            params={"name": clean_q, "count": limit, "language": "en", "format": "json"},
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        items = payload.get("results") or []
+        results: list[dict[str, Any]] = []
+        for item in items:
+            if "latitude" not in item or "longitude" not in item:
+                continue
+            parts = [item.get("name"), item.get("admin1"), item.get("country")]
+            display_name = ", ".join(str(p).strip() for p in parts if p)
+            results.append(
+                {
+                    "display_name": display_name or clean_q,
+                    "latitude": float(item["latitude"]),
+                    "longitude": float(item["longitude"]),
+                    "type": str(item.get("feature_code") or "place"),
+                }
+            )
+        return results
+
     async def geocode_place(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
         clean_q = query.strip()
         cache_key = f"geo:{clean_q.lower()}:{limit}"
@@ -405,35 +464,62 @@ class RoutingService:
             if cached is not None:
                 return cached
 
-            params = {
-                "q": clean_q,
-                "format": "jsonv2",
-                "limit": limit,
-                # Global search enabled while biasing ambiguous place names toward India.
-                "viewbox": "68.0,35.5,97.5,6.5",
-                "bounded": 0,
-            }
+            client = self._get_client()
+            results: list[dict[str, Any]] | None = None
+            last_exc: Exception | None = None
+
+            # 1) Primary: Nominatim (biased toward India)
             try:
-                client = self._get_client()
-                resp = await client.get(f"{NOMINATIM_BASE_URL}/search", params=params)
+                resp = await client.get(
+                    f"{NOMINATIM_BASE_URL}/search",
+                    params={
+                        "q": clean_q,
+                        "format": "jsonv2",
+                        "limit": limit,
+                        "viewbox": "68.0,35.5,97.5,6.5",
+                        "bounded": 0,
+                    },
+                )
                 resp.raise_for_status()
                 items = resp.json()
+                results = [
+                    {
+                        "display_name": str(item.get("display_name", "")),
+                        "latitude": float(item["lat"]),
+                        "longitude": float(item["lon"]),
+                        "type": str(item.get("type", "place")),
+                    }
+                    for item in items
+                    if "lat" in item and "lon" in item
+                ]
             except Exception as exc:
+                last_exc = exc
+                logger.warning("Nominatim geocode failed (%s); trying Photon backup.", type(exc).__name__)
+
+            # 2) Backup: Photon (Komoot, OSM-powered)
+            if results is None:
+                try:
+                    results = await self._geocode_photon(client, clean_q, limit)
+                except Exception as exc:
+                    last_exc = exc
+                    logger.warning("Photon geocode failed (%s); trying Open-Meteo Geocoding.", type(exc).__name__)
+
+            # 3) Secondary backup: Open-Meteo Geocoding
+            if results is None:
+                try:
+                    results = await self._geocode_open_meteo(client, clean_q, limit)
+                except Exception as exc:
+                    last_exc = exc
+                    logger.warning("Open-Meteo geocode failed (%s).", type(exc).__name__)
+
+            if results is None:
                 stale = self.geocode_cache.get(cache_key, allow_stale=True)
                 if stale is not None:
                     return stale
-                raise UpstreamAPIError(f"Nominatim geocoding failed: {exc}") from exc
+                raise UpstreamAPIError(
+                    f"Location search temporarily unavailable ({type(last_exc).__name__})."
+                ) from last_exc
 
-            results = [
-                {
-                    "display_name": str(item.get("display_name", "")),
-                    "latitude": float(item["lat"]),
-                    "longitude": float(item["lon"]),
-                    "type": str(item.get("type", "place")),
-                }
-                for item in items
-                if "lat" in item and "lon" in item
-            ]
             self.geocode_cache.set(cache_key, results)
             return results
 

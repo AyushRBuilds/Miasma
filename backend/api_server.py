@@ -208,20 +208,66 @@ async def geocode(q: str = Query(..., min_length=2, max_length=120, description=
     return GeocodeResponse(query=q, results=results)
 
 
+def _merge_station_readings(primary: dict[str, Any], fallbacks: list[dict[str, Any] | None]) -> dict[str, Any]:
+    """Backfill any missing pollutants/weather on the primary station from nearby OpenAQ/WAQI stations."""
+    merged = {
+        **primary,
+        "pollutants_ug_m3": dict(primary.get("pollutants_ug_m3") or {}),
+        "extra_pollutants": dict(primary.get("extra_pollutants") or {}),
+        "weather": dict(primary.get("weather") or {}),
+    }
+    for fb in fallbacks:
+        if not fb:
+            continue
+        fb_poll = fb.get("pollutants_ug_m3") or {}
+        for p in POLLUTANTS:
+            if merged["pollutants_ug_m3"].get(p) is None and fb_poll.get(p) is not None:
+                merged["pollutants_ug_m3"][p] = float(fb_poll[p])
+        fb_extra = fb.get("extra_pollutants") or {}
+        for ek, ev in fb_extra.items():
+            if merged["extra_pollutants"].get(ek) is None and ev is not None:
+                merged["extra_pollutants"][ek] = ev
+        fb_wx = fb.get("weather") or {}
+        for wk, wv in fb_wx.items():
+            if merged["weather"].get(wk) is None and wv is not None:
+                merged["weather"][wk] = wv
+        if merged.get("reported_us_aqi") is None and fb.get("reported_us_aqi") is not None:
+            merged["reported_us_aqi"] = fb["reported_us_aqi"]
+    return merged
+
+
 async def _resolve_day0_station(lat: float, lon: float) -> dict[str, Any] | None:
-    """Resolve best Day-0 ground station: CPCB official (India bbox) -> OpenAQ v3 -> WAQI."""
+    """Resolve best Day-0 ground station: CPCB official (India bbox) -> OpenAQ v3 -> WAQI.
+
+    If the primary station is missing any core pollutants (e.g. a partial CPCB sensor publishing
+    only O3/CO), backfill those gaps from OpenAQ v3 and WAQI before falling back to Open-Meteo.
+    """
+    cpcb_st: dict[str, Any] | None = None
     if cpcb_client.configured and is_in_india_bbox(lat, lon):
         try:
             cpcb_st = await asyncio.wait_for(cpcb_client.get_nearest_station(lat, lon), timeout=3.0)
-            if cpcb_st is not None:
-                return cpcb_st
         except asyncio.TimeoutError:
             logger.info("CPCB data.gov.in still warming/slow (>3s); falling through to OpenAQ/WAQI.")
-    oaq_st, waqi_st = await asyncio.gather(
+
+    # Fast path: CPCB already has all 5 core pollutants.
+    if cpcb_st is not None:
+        cpcb_poll = cpcb_st.get("pollutants_ug_m3") or {}
+        if all(cpcb_poll.get(p) is not None for p in POLLUTANTS):
+            return cpcb_st
+
+    oaq_res, waqi_res = await asyncio.gather(
         openaq_client.get_nearest_station(lat, lon),
         waqi_client.get_nearest_station(lat, lon),
+        return_exceptions=True,
     )
-    return oaq_st if oaq_st is not None else waqi_st
+    oaq_st = None if isinstance(oaq_res, BaseException) else oaq_res
+    waqi_st = None if isinstance(waqi_res, BaseException) else waqi_res
+
+    if cpcb_st is not None:
+        return _merge_station_readings(cpcb_st, [oaq_st, waqi_st])
+    if oaq_st is not None:
+        return _merge_station_readings(oaq_st, [waqi_st])
+    return waqi_st
 
 
 def _fuse_day0_station(

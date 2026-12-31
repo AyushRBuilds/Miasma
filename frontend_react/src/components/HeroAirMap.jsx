@@ -14,6 +14,8 @@ import {
   Plus,
   Minus,
   LocateFixed,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { api } from "../api/client";
 import { POLLUTANT_META, getCategoryStyle, pickAqi } from "../utils/aqiTheme";
@@ -139,6 +141,8 @@ function MapControlsOverlay({
   hasDock,
   showDock,
   onToggleDock,
+  expanded,
+  onToggleExpand,
   layersRef,
   optionsMenu,
 }) {
@@ -200,7 +204,7 @@ function MapControlsOverlay({
         {optionsMenu}
       </div>
 
-      {hasDock && (
+      {hasDock && !expanded && (
         <button
           type="button"
           onClick={onToggleDock}
@@ -216,6 +220,20 @@ function MapControlsOverlay({
           {showDock ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       )}
+
+      <button
+        type="button"
+        onClick={onToggleExpand}
+        aria-label={expanded ? "Exit expanded map" : "Expand overview map"}
+        title={expanded ? "Exit expanded view (Esc)" : "Expand map full screen"}
+        className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition ${
+          expanded
+            ? "border-[#F8E347] bg-[#051F20] text-[#F8E347] shadow-lg shadow-[#051F20]/30"
+            : "miasma-glass border-[#DCE6DF] text-[#105243] hover:bg-white"
+        }`}
+      >
+        {expanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+      </button>
     </div>
   );
 }
@@ -241,17 +259,36 @@ export default function HeroAirMap({
   });
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [showDock, setShowDock] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const topBarRef = useRef(null);
   const dockRef = useRef(null);
   const layersRef = useRef(null);
+  const mobileLayersRef = useRef(null);
   const safeBoundsRef = useRef({ top: 88, bottom: 304 });
   const [safeBounds, setSafeBounds] = useState({ top: 88, bottom: 304 });
-  const dockVisibleRef = useRef(Boolean(children && showDock));
+  const dockVisibleRef = useRef(Boolean(children && showDock && !expanded));
   const initialDockAnchoredRef = useRef(false);
 
   useEffect(() => {
-    dockVisibleRef.current = Boolean(children && showDock);
-  }, [children, showDock]);
+    dockVisibleRef.current = Boolean(children && showDock && !expanded);
+  }, [children, showDock, expanded]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [expanded]);
 
   // Measure real rendered top overlay & bottom dock heights so orbs always sit inside the open sky band.
   useEffect(() => {
@@ -312,7 +349,13 @@ export default function HeroAirMap({
   useEffect(() => {
     const onOutside = (e) => {
       if (searchRef.current && !searchRef.current.contains(e.target)) setDropdownOpen(false);
-      if (layersRef.current && !layersRef.current.contains(e.target)) setOptionsOpen(false);
+      if (
+        layersRef.current &&
+        !layersRef.current.contains(e.target) &&
+        !(mobileLayersRef.current && mobileLayersRef.current.contains(e.target))
+      ) {
+        setOptionsOpen(false);
+      }
     };
     document.addEventListener("mousedown", onOutside);
     return () => document.removeEventListener("mousedown", onOutside);
@@ -482,14 +525,83 @@ export default function HeroAirMap({
       ? "OpenAQ v3"
       : "WAQI";
 
+  const renderOptionsItems = () => (
+    <div className="space-y-1">
+      {Object.entries(POLLUTANT_META).map(([key, meta]) => {
+        const on = visibleLayers[key];
+        const hasReading = pollutants[key] != null;
+        return (
+          <button
+            key={key}
+            type="button"
+            onClick={() => toggleLayer(key)}
+            className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 transition hover:bg-[#DAF1DE]/55 lg:py-1.5"
+          >
+            <span className={`flex items-center gap-2 font-medium ${on ? "text-[#051F20]" : "text-[#163832]/40"}`}>
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: meta.color, opacity: on ? 1 : 0.35 }} />
+              {meta.label}
+              {current && !hasReading && (
+                <span className="rounded-full bg-[#EAF1EC] px-1.5 py-0.5 text-[9px] font-bold text-[#163832]/65">
+                  N/A
+                </span>
+              )}
+            </span>
+            {on ? <Eye className="h-3.5 w-3.5 text-[#105243]" /> : <EyeOff className="h-3.5 w-3.5 text-[#163832]/35" />}
+          </button>
+        );
+      })}
+      <div className="my-1.5 border-t border-[#DCE6DF]" />
+      <button
+        type="button"
+        onClick={() => toggleLayer("halo")}
+        className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 transition hover:bg-[#DAF1DE]/55 lg:py-1.5"
+      >
+        <span className={`font-medium ${visibleLayers.halo ? "text-[#051F20]" : "text-[#163832]/40"}`}>
+          AQI Contour Halo
+        </span>
+        {visibleLayers.halo ? (
+          <Eye className="h-3.5 w-3.5 text-[#105243]" />
+        ) : (
+          <EyeOff className="h-3.5 w-3.5 text-[#163832]/35" />
+        )}
+      </button>
+      {children && !expanded && (
+        <button
+          type="button"
+          onClick={() => setShowDock((v) => !v)}
+          className="hidden w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 transition hover:bg-[#DAF1DE]/55 xl:flex"
+        >
+          <span className={`font-medium ${showDock ? "text-[#051F20]" : "text-[#163832]/40"}`}>
+            Overview Cards
+          </span>
+          {showDock ? (
+            <Eye className="h-3.5 w-3.5 text-[#105243]" />
+          ) : (
+            <EyeOff className="h-3.5 w-3.5 text-[#163832]/35" />
+          )}
+        </button>
+      )}
+    </div>
+  );
+
   return (
-    <section
-      className={`miasma-card relative isolate overflow-hidden transition-[height,border-radius] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        navCollapsed
-          ? "h-[calc(100svh-20px)] min-h-[500px] max-h-[1040px] rounded-[24px]"
-          : "h-[460px] rounded-[24px] sm:h-[600px] sm:rounded-[26px] xl:h-[calc(100svh-70px)] xl:min-h-[620px] xl:max-h-[980px]"
-      }`}
-    >
+    <>
+      {expanded && (
+        <div
+          aria-hidden="true"
+          onClick={() => setExpanded(false)}
+          className="fixed inset-0 z-[1190] bg-[#051F20]/65 backdrop-blur-sm"
+        />
+      )}
+      <section
+        className={`miasma-card overflow-hidden transition-[height,border-radius] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          expanded
+            ? "fixed inset-2 z-[1200] overscroll-none rounded-[24px] shadow-2xl sm:inset-4"
+            : navCollapsed
+            ? "relative isolate h-[calc(100svh-20px)] min-h-[500px] max-h-[1040px] rounded-[24px]"
+            : "relative isolate h-[460px] rounded-[24px] sm:h-[600px] sm:rounded-[26px] xl:h-[calc(100svh-70px)] xl:min-h-[620px] xl:max-h-[980px]"
+        }`}
+      >
       <MapContainer
         ref={mapRef}
         center={[lat, lon]}
@@ -560,7 +672,7 @@ export default function HeroAirMap({
       {current && pinPoint && (() => {
         const isCompact = (pinPoint.width || 1280) < 680;
         const orbOffsets = isCompact ? ORB_OFFSETS_COMPACT : ORB_OFFSETS_DESKTOP;
-        const isDockActive = Boolean(children && showDock && (pinPoint.width || 0) >= 1280);
+        const isDockActive = Boolean(children && showDock && !expanded && (pinPoint.width || 0) >= 1280);
         const effectiveBottom = isDockActive ? safeBounds.bottom : DOCK_BOTTOM_OFFSET_PX;
         const openHeight = Math.max(140, (pinPoint.height || 680) - safeBounds.top - effectiveBottom);
         const envelopeHeight = isCompact ? 228 : 252;
@@ -783,10 +895,12 @@ export default function HeroAirMap({
             hasDock={Boolean(children)}
             showDock={showDock}
             onToggleDock={() => setShowDock((v) => !v)}
+            expanded={expanded}
+            onToggleExpand={() => setExpanded((v) => !v)}
             layersRef={layersRef}
             optionsMenu={
               optionsOpen && (
-                <div className="miasma-glass absolute right-11 top-0 z-30 w-52 rounded-2xl p-3 text-xs">
+                <div className="miasma-glass absolute right-11 top-0 z-30 hidden w-56 rounded-2xl p-3 text-xs lg:block">
                   <div className="mb-2 flex items-center justify-between font-bold text-[#051F20]">
                     <span className="flex items-center gap-1.5">
                       <Eye className="h-3.5 w-3.5 text-[#105243]" />
@@ -800,56 +914,7 @@ export default function HeroAirMap({
                       Done
                     </button>
                   </div>
-                  <div className="space-y-1">
-                    {Object.entries(POLLUTANT_META).map(([key, meta]) => {
-                      const on = visibleLayers[key];
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => toggleLayer(key)}
-                          className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 transition hover:bg-[#DAF1DE]/55"
-                        >
-                          <span className={`flex items-center gap-2 font-medium ${on ? "text-[#051F20]" : "text-[#163832]/40"}`}>
-                            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: meta.color, opacity: on ? 1 : 0.35 }} />
-                            {meta.label}
-                          </span>
-                          {on ? <Eye className="h-3.5 w-3.5 text-[#105243]" /> : <EyeOff className="h-3.5 w-3.5 text-[#163832]/35" />}
-                        </button>
-                      );
-                    })}
-                    <div className="my-1.5 border-t border-[#DCE6DF]" />
-                    <button
-                      type="button"
-                      onClick={() => toggleLayer("halo")}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 transition hover:bg-[#DAF1DE]/55"
-                    >
-                      <span className={`font-medium ${visibleLayers.halo ? "text-[#051F20]" : "text-[#163832]/40"}`}>
-                        AQI Contour Halo
-                      </span>
-                      {visibleLayers.halo ? (
-                        <Eye className="h-3.5 w-3.5 text-[#105243]" />
-                      ) : (
-                        <EyeOff className="h-3.5 w-3.5 text-[#163832]/35" />
-                      )}
-                    </button>
-                    {children && (
-                      <button
-                        type="button"
-                        onClick={() => setShowDock((v) => !v)}
-                        className="hidden w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 transition hover:bg-[#DAF1DE]/55 xl:flex"
-                      >
-                        <span className={`font-medium ${showDock ? "text-[#051F20]" : "text-[#163832]/40"}`}>
-                          Overview Cards
-                        </span>
-                        {showDock ? (
-                          <Eye className="h-3.5 w-3.5 text-[#105243]" />
-                        ) : (
-                          <EyeOff className="h-3.5 w-3.5 text-[#163832]/35" />
-                        )}
-                      </button>
-                    )}
-                  </div>
+                  {renderOptionsItems()}
                 </div>
               )
             }
@@ -861,9 +926,9 @@ export default function HeroAirMap({
       {children && (
         <div
           ref={dockRef}
-          aria-hidden={!showDock}
+          aria-hidden={!showDock || expanded}
           className={`pointer-events-none absolute inset-x-3.5 bottom-3.5 z-[550] hidden items-stretch gap-3.5 transition-all duration-300 xl:grid xl:grid-cols-[0.92fr_1.48fr_0.92fr] ${
-            showDock
+            showDock && !expanded
               ? "visible translate-y-0 opacity-100"
               : "invisible translate-y-4 opacity-0 [&_*]:!pointer-events-none"
           }`}
@@ -872,5 +937,33 @@ export default function HeroAirMap({
         </div>
       )}
     </section>
+
+      {/* Mobile / Tablet Layers Bottom Sheet (outside overflow-hidden so nothing ever clips) */}
+      {optionsOpen && (
+        <div className="fixed inset-0 z-[1250] flex items-end justify-center bg-[#051F20]/45 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-[2px] lg:hidden">
+          <div
+            ref={mobileLayersRef}
+            role="dialog"
+            aria-label="Pollutant layers and view options"
+            className="miasma-glass max-h-[80svh] w-full max-w-sm overflow-y-auto rounded-3xl p-4 text-xs shadow-2xl"
+          >
+            <div className="mb-2.5 flex items-center justify-between font-bold text-[#051F20]">
+              <span className="flex items-center gap-1.5 text-sm">
+                <Eye className="h-4 w-4 text-[#105243]" />
+                View Options
+              </span>
+              <button
+                type="button"
+                onClick={() => setOptionsOpen(false)}
+                className="cursor-pointer rounded-full bg-[#051F20] px-3 py-1 text-[11px] font-semibold text-[#F8E347]"
+              >
+                Done
+              </button>
+            </div>
+            {renderOptionsItems()}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
