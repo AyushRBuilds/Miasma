@@ -41,13 +41,12 @@ export default function StationLeaderboard({
     return () => clearTimeout(timer);
   }, [filterText]);
 
-  const effectiveLimit = compact
-    ? 40
-    : scope === "india"
-    ? 700
-    : scope === "world"
-    ? worldLimit
-    : 200;
+  const effectiveLimit =
+    scope === "india"
+      ? 1000
+      : scope === "world"
+      ? worldLimit
+      : 500;
 
   useEffect(() => {
     let cancelled = false;
@@ -107,7 +106,7 @@ export default function StationLeaderboard({
     <section
       className={`${
         darkTheme ? "miasma-obsidian" : "miasma-card"
-      } rounded-[22px] p-3.5 sm:rounded-[28px] sm:p-5`}
+      } flex h-full flex-col rounded-[22px] p-3.5 sm:rounded-[28px] sm:p-5`}
     >
       <div className={`flex flex-col gap-2.5 sm:gap-3 ${compact ? "" : "sm:flex-row sm:items-center sm:justify-between"}`}>
         <div className="min-w-0">
@@ -229,9 +228,9 @@ export default function StationLeaderboard({
       ) : (
         <>
           <div
-            className={`mt-3 overflow-x-auto overflow-y-auto rounded-2xl border ${
+            className={`mt-3 min-h-[360px] flex-1 overflow-x-auto overflow-y-auto rounded-2xl border ${
               darkTheme ? "border-[#8EB69B]/20" : "border-[#DCE6DF]"
-            } ${compact ? "max-h-[420px]" : "max-h-[460px] sm:max-h-[500px]"}`}
+            } ${compact ? "max-h-[480px] xl:max-h-[560px]" : "max-h-[460px] sm:max-h-[520px]"}`}
           >
             <table className="w-full text-left text-xs">
               <thead
@@ -311,7 +310,7 @@ export default function StationLeaderboard({
                           ) : null}
                         </div>
                       </td>
-                      <td className={`tabular-nums hidden px-2 py-2.5 text-right sm:table-cell ${darkTheme ? "text-[#DAF1DE]/75" : "text-[#163832]/65"}`}>
+                      <td className={`tabular-nums hidden whitespace-nowrap px-2 py-2.5 text-right sm:table-cell ${darkTheme ? "text-[#DAF1DE]/75" : "text-[#163832]/65"}`}>
                         {s.est_pm25_ug_m3 != null ? `${s.est_pm25_ug_m3.toFixed(0)} µg/m³` : "—"}
                       </td>
                       <td className="px-2.5 py-2.5 text-right sm:px-3.5">
@@ -341,12 +340,16 @@ export default function StationLeaderboard({
             </table>
           </div>
 
-          {!compact && scope === "world" && totalCount > stations.length && stations.length < 1000 && (
+          {scope === "world" && totalCount > stations.length && stations.length < 1000 && (
             <div className="mt-3 flex justify-center">
               <button
                 type="button"
                 onClick={() => setWorldLimit((prev) => Math.min(1000, prev + 350))}
-                className="cursor-pointer rounded-full bg-[#163832] px-4 py-1.5 text-xs font-semibold text-[#F8E347] transition hover:bg-[#105243]"
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  darkTheme
+                    ? "bg-[#163832] text-[#F8E347] hover:bg-[#105243]"
+                    : "bg-[#051F20] text-[#F8E347] hover:bg-[#105243]"
+                }`}
               >
                 Load more ({stations.length} / {Math.min(1000, totalCount).toLocaleString()} shown)
               </button>

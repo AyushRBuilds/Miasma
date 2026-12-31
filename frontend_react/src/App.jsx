@@ -174,7 +174,7 @@ export default function App() {
 
       <main
         className={`mx-auto max-w-[1600px] space-y-4 px-2.5 transition-[padding-top] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-4 ${
-          navCollapsed ? "pt-1.5" : "pt-1"
+          navCollapsed ? (error ? "pt-8" : "pt-1.5") : "pt-1"
         }`}
       >
         {error && (
@@ -220,7 +220,9 @@ export default function App() {
           <>
             <HeroAirMap
               location={displayedLocation}
+              targetLocationName={location.name}
               current={current}
+              loading={loading}
               aqiScale={aqiScale}
               cities={cities}
               onSelectLocation={setLocation}

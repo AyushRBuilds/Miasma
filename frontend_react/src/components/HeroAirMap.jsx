@@ -222,7 +222,9 @@ function MapControlsOverlay({
 
 export default function HeroAirMap({
   location,
+  targetLocationName,
   current,
+  loading = false,
   aqiScale = "in",
   cities = [],
   onSelectLocation,
@@ -299,6 +301,9 @@ export default function HeroAirMap({
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [hasSearched, setHasSearched] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoError, setGeoError] = useState("");
@@ -318,20 +323,29 @@ export default function HeroAirMap({
     if (trimmed.length < 2) {
       setResults([]);
       setSearching(false);
+      setSearchError("");
+      setHasSearched(false);
       return;
     }
     let cancelled = false;
     const controller = new AbortController();
+    setSearching(true);
+    setSearchError("");
     const timer = setTimeout(async () => {
-      setSearching(true);
       try {
         const data = await api.geocode(trimmed, { signal: controller.signal });
         if (!cancelled) {
           setResults(data.results || []);
+          setHasSearched(true);
           setDropdownOpen(true);
         }
       } catch (err) {
-        if (!cancelled && err.name !== "AbortError") setResults([]);
+        if (!cancelled && err.name !== "AbortError") {
+          setResults([]);
+          setHasSearched(true);
+          setSearchError("Location search is temporarily unavailable. Please try again.");
+          setDropdownOpen(true);
+        }
       } finally {
         if (!cancelled) setSearching(false);
       }
@@ -343,6 +357,48 @@ export default function HeroAirMap({
       controller.abort();
     };
   }, [query]);
+
+  const selectSearchResult = (item) => {
+    const shortName = item.display_name.split(",")[0];
+    onSelectLocation({
+      name: shortName,
+      latitude: Number(item.latitude.toFixed(4)),
+      longitude: Number(item.longitude.toFixed(4)),
+    });
+    setQuery("");
+    setResults([]);
+    setSearchError("");
+    setHasSearched(false);
+    setDropdownOpen(false);
+  };
+
+  const handleSearchSubmit = async (e) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return;
+    if (results.length > 0 && !searching) {
+      selectSearchResult(results[0]);
+      return;
+    }
+    setSubmitting(true);
+    setSearchError("");
+    setDropdownOpen(true);
+    try {
+      const data = await api.geocode(trimmed);
+      const list = data.results || [];
+      setResults(list);
+      setHasSearched(true);
+      if (list.length > 0) {
+        selectSearchResult(list[0]);
+      }
+    } catch {
+      setResults([]);
+      setHasSearched(true);
+      setSearchError("Location search is temporarily unavailable. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleUseLocation = () => {
     setGeoError("");
@@ -582,7 +638,12 @@ export default function HeroAirMap({
               <Radio className="h-2.5 w-2.5 animate-pulse text-[#F8E347]" />
               Live
             </span>
-            {isGroundStation ? (
+            {loading ? (
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#163832]">
+                <Loader2 className="h-3 w-3 shrink-0 animate-spin text-[#105243]" />
+                Loading <strong className="text-[#051F20]">{targetLocationName || location.name}</strong>…
+              </span>
+            ) : isGroundStation ? (
               <span className="truncate font-medium text-[#163832]">
                 <a
                   href={current.station_info.url}
@@ -633,12 +694,15 @@ export default function HeroAirMap({
         {/* Top-Right Column: Global Search Pill + Circular Map Controls Sidebar */}
         <div className="flex shrink-0 flex-col items-end gap-2.5">
           <div ref={searchRef} className="pointer-events-auto relative z-20 w-full max-w-xs shrink-0 sm:w-80">
-            <div className="miasma-glass flex items-center gap-1.5 rounded-full p-1 pl-4">
+            <form onSubmit={handleSearchSubmit} className="miasma-glass flex items-center gap-1.5 rounded-full p-1 pl-4">
               <input
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => results.length > 0 && setDropdownOpen(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setGeoError("");
+                }}
+                onFocus={() => (results.length > 0 || searchError || hasSearched) && setDropdownOpen(true)}
                 placeholder="Search any city worldwide..."
                 aria-label="Search city or area"
                 className="w-full bg-transparent text-[16px] font-medium text-[#051F20] outline-none placeholder:text-[#163832]/55 sm:text-xs"
@@ -653,10 +717,20 @@ export default function HeroAirMap({
               >
                 {geoLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crosshair className="h-3.5 w-3.5" />}
               </button>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#051F20] text-[#F8E347] shadow-sm">
-                {searching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
-              </span>
-            </div>
+              <button
+                type="submit"
+                disabled={searching || submitting}
+                title="Search location"
+                aria-label="Search location"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#051F20] text-[#F8E347] shadow-sm transition hover:bg-[#105243] disabled:opacity-80"
+              >
+                {searching || submitting || loading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Search className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </form>
 
             {geoError && (
               <div className="mt-1.5 rounded-2xl border border-[#D7340B]/30 bg-white/95 px-3 py-1.5 text-[11px] font-medium text-[#D7340B] shadow-sm">
@@ -664,30 +738,36 @@ export default function HeroAirMap({
               </div>
             )}
 
-            {dropdownOpen && results.length > 0 && (
-              <ul className="mt-2 max-h-60 overflow-y-auto rounded-2xl border border-[#DCE6DF] bg-white/95 p-1.5 shadow-xl backdrop-blur-xl">
-                {results.map((item, idx) => (
-                  <li key={`${item.latitude}-${item.longitude}-${idx}`}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const shortName = item.display_name.split(",")[0];
-                        onSelectLocation({
-                          name: shortName,
-                          latitude: Number(item.latitude.toFixed(4)),
-                          longitude: Number(item.longitude.toFixed(4)),
-                        });
-                        setQuery("");
-                        setDropdownOpen(false);
-                      }}
-                      className="flex w-full cursor-pointer items-start gap-2 rounded-xl px-3 py-2 text-left text-xs text-[#163832] transition hover:bg-[#DAF1DE]/60 hover:text-[#051F20]"
-                    >
-                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#105243]" />
-                      <span className="line-clamp-2">{item.display_name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+            {dropdownOpen && query.trim().length >= 2 && (searching || submitting || searchError || hasSearched) && (
+              <div className="mt-2 max-h-60 overflow-y-auto rounded-2xl border border-[#DCE6DF] bg-white/95 p-1.5 shadow-xl backdrop-blur-xl">
+                {(searching || submitting) && results.length === 0 ? (
+                  <div className="flex items-center gap-2 px-3 py-2.5 text-xs font-medium text-[#163832]">
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#105243]" />
+                    Searching locations for &ldquo;{query.trim()}&rdquo;…
+                  </div>
+                ) : searchError ? (
+                  <div className="px-3 py-2 text-xs font-medium text-[#D7340B]">{searchError}</div>
+                ) : results.length > 0 ? (
+                  <ul>
+                    {results.map((item, idx) => (
+                      <li key={`${item.latitude}-${item.longitude}-${idx}`}>
+                        <button
+                          type="button"
+                          onClick={() => selectSearchResult(item)}
+                          className="flex w-full cursor-pointer items-start gap-2 rounded-xl px-3 py-2 text-left text-xs text-[#163832] transition hover:bg-[#DAF1DE]/60 hover:text-[#051F20]"
+                        >
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#105243]" />
+                          <span className="line-clamp-2">{item.display_name}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="px-3 py-2 text-xs text-[#163832]/70">
+                    No matching places found for &ldquo;{query.trim()}&rdquo;.
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
