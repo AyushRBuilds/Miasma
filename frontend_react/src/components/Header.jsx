@@ -14,6 +14,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import InstallAppButton from "./InstallAppButton";
+import ThemeToggle from "./ThemeToggle";
 
 const NAV_ITEMS = [
   { id: "home", label: "Showcase", icon: Sparkles },
@@ -33,6 +34,8 @@ export default function Header({
   onOpenInsights,
   collapsed = false,
   onToggleCollapse,
+  theme = "light",
+  onChangeTheme,
 }) {
   const totalModels =
     (health?.loaded_models ?? 0) + (health?.global_loaded_models ?? 0);
@@ -43,14 +46,14 @@ export default function Header({
     <>
       <header
         aria-hidden={collapsed}
-        className={`sticky top-0 z-[1000] w-full overflow-hidden bg-gradient-to-b from-[#F2F6F3] via-[#F2F6F3]/90 to-transparent transition-[max-height,opacity,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`miasma-header-scrim sticky top-0 z-[1000] w-full overflow-hidden transition-[max-height,opacity,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           collapsed
             ? "pointer-events-none max-h-0 py-0 opacity-0"
             : "max-h-40 pt-[max(0.375rem,env(safe-area-inset-top))] pb-2 opacity-100"
         }`}
       >
         <div className="mx-auto max-w-[1600px] px-2.5 sm:px-4">
-          <div className="rounded-[20px] border border-white/95 bg-white/86 px-2.5 py-1 shadow-[0_4px_14px_-6px_rgba(5,31,32,0.16),0_1px_3px_rgba(5,31,32,0.05)] backdrop-blur-xl sm:rounded-full sm:px-3">
+          <div className="miasma-header-pill rounded-[20px] px-2.5 py-1 backdrop-blur-xl sm:rounded-full sm:px-3">
             <div className="flex h-8 items-center justify-between gap-2">
               {/* Brand */}
               <button
@@ -165,6 +168,15 @@ export default function Header({
                   <FlaskConical className="h-3.5 w-3.5 text-[#105243]" />
                   <span className="hidden sm:inline">Insights</span>
                 </button>
+
+                {/* Display Mode Switcher (Light / Dark / Outdoor) */}
+                {onChangeTheme && (
+                  <ThemeToggle
+                    theme={theme}
+                    onChangeTheme={onChangeTheme}
+                    collapsed={collapsed}
+                  />
+                )}
 
                 {/* Subtle Install App Button (Android prompt / iOS Safari tip) */}
                 <InstallAppButton collapsed={collapsed} />

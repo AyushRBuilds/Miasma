@@ -12,6 +12,12 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <title>Miasma — Air Quality Forecaster &amp; CleanPath Router</title>
+    <script>
+      try {
+        var t = localStorage.getItem("miasma:theme");
+        if (t === "dark" || t === "outdoor") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
