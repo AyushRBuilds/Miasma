@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from "react-leaflet";
 import { Trophy, Loader2, Search, MapPin, Globe2, Radio, Clock } from "lucide-react";
 import { api } from "../api/client";
@@ -15,6 +15,17 @@ function FitScopeView({ scope, lat, lon }) {
       map.setView([22.5, 79.0], 5, { animate: true });
     }
   }, [map, scope, lat, lon]);
+
+  useEffect(() => {
+    const container = map.getContainer();
+    if (typeof ResizeObserver === "undefined" || !container) return;
+    const ro = new ResizeObserver(() => {
+      map.invalidateSize({ pan: false });
+    });
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, [map]);
+
   return null;
 }
 
@@ -31,7 +42,9 @@ export default function StationLeaderboard({
   const [worldLimit, setWorldLimit] = useState(150);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const loadingMoreRef = useRef(false);
 
   const lat = location?.latitude ?? 19.0176;
   const lon = location?.longitude ?? 72.8179;
@@ -51,7 +64,13 @@ export default function StationLeaderboard({
   useEffect(() => {
     let cancelled = false;
     const controller = new AbortController();
-    setLoading(true);
+    const isAppend = loadingMoreRef.current;
+    loadingMoreRef.current = false;
+    if (isAppend) {
+      setLoadingMore(true);
+    } else {
+      setLoading(true);
+    }
     setError("");
     api
       .leaderboard(
@@ -72,7 +91,10 @@ export default function StationLeaderboard({
         }
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       });
     return () => {
       cancelled = true;
@@ -338,23 +360,34 @@ export default function StationLeaderboard({
                 )}
               </tbody>
             </table>
-          </div>
 
-          {scope === "world" && totalCount > stations.length && stations.length < 1000 && (
-            <div className="mt-3 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setWorldLimit((prev) => Math.min(1000, prev + 350))}
-                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                  darkTheme
-                    ? "bg-[#163832] text-[#F8E347] hover:bg-[#105243]"
-                    : "bg-[#051F20] text-[#F8E347] hover:bg-[#105243]"
+            {scope === "world" && totalCount > stations.length && stations.length < 1000 && (
+              <div
+                className={`flex justify-center border-t p-3 ${
+                  darkTheme ? "border-[#8EB69B]/15 bg-[#051F20]/40" : "border-[#EAF1EC] bg-[#F7FAF8]/70"
                 }`}
               >
-                Load more ({stations.length} / {Math.min(1000, totalCount).toLocaleString()} shown)
-              </button>
-            </div>
-          )}
+                <button
+                  type="button"
+                  disabled={loadingMore}
+                  onClick={() => {
+                    loadingMoreRef.current = true;
+                    setWorldLimit((prev) => Math.min(1000, prev + 350));
+                  }}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition disabled:opacity-75 ${
+                    darkTheme
+                      ? "bg-[#163832] text-[#F8E347] hover:bg-[#105243]"
+                      : "bg-[#051F20] text-[#F8E347] hover:bg-[#105243]"
+                  }`}
+                >
+                  {loadingMore && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {loadingMore
+                    ? "Loading more stations..."
+                    : `Load more (${stations.length} / ${Math.min(1000, totalCount).toLocaleString()} shown)`}
+                </button>
+              </div>
+            )}
+          </div>
         </>
       )}
     </section>
@@ -396,7 +429,7 @@ export default function StationLeaderboard({
 
       <div className="grid gap-3.5 sm:gap-5 xl:grid-cols-[1.15fr_1fr]">
         {/* Left: Crextio-inspired Warm Ivory Interactive Map Pin Explorer */}
-        <section className="miasma-cream flex flex-col justify-between rounded-[22px] p-3.5 sm:rounded-[28px] sm:p-5">
+        <section className="miasma-cream flex h-full flex-col rounded-[22px] p-3.5 sm:rounded-[28px] sm:p-5">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
             <div className="min-w-0">
               <h2 className="flex items-center gap-2 font-display text-base font-bold leading-snug text-[#051F20] sm:text-lg sm:font-extrabold">
@@ -416,7 +449,7 @@ export default function StationLeaderboard({
             </span>
           </div>
 
-          <div className="isolate h-[320px] overflow-hidden rounded-2xl border border-[#DCE6DF] sm:h-[440px] xl:h-[520px]">
+          <div className="isolate h-[320px] min-h-[320px] flex-1 overflow-hidden rounded-2xl border border-[#DCE6DF] sm:h-[440px] xl:h-auto xl:min-h-[520px]">
             <MapContainer
               center={[22.5, 79.0]}
               zoom={5}
