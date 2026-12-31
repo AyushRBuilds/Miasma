@@ -11,7 +11,7 @@ import csv
 import logging
 import os
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
@@ -279,11 +279,26 @@ def _fuse_day0_station(
 _IST_TZ = timezone(timedelta(hours=5, minutes=30))
 
 
+def _parse_iso_origin_date(raw_ts: str, fallback: date) -> str:
+    """Parse ISO (YYYY-MM-DD) or CPCB (DD-MM-YYYY) timestamps into a guaranteed YYYY-MM-DD string."""
+    s = raw_ts.strip()
+    if s.upper().endswith("IST"):
+        s = s[:-3].strip()
+    if len(s) >= 10:
+        head = s[:10]
+        for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y"):
+            try:
+                return datetime.strptime(head, fmt).date().isoformat()
+            except ValueError:
+                continue
+    return fallback.isoformat()
+
+
 def _build_station_fallback_aq(station: dict[str, Any]) -> dict[str, Any]:
     """Build a minimal honest AQ context from a live ground station when Open-Meteo AQ is 429/down."""
     now_ist = datetime.now(_IST_TZ)
     observed_at = str(station.get("observed_at") or now_ist.isoformat(timespec="minutes"))
-    origin_date = observed_at[:10] if len(observed_at) >= 10 else now_ist.date().isoformat()
+    origin_date = _parse_iso_origin_date(observed_at, now_ist.date())
     st_poll = station.get("pollutants_ug_m3") or {}
     current = {p: (float(st_poll[p]) if st_poll.get(p) is not None else None) for p in POLLUTANTS}
     recent_by_lag = {
@@ -305,7 +320,13 @@ def _build_station_fallback_aq(station: dict[str, Any]) -> dict[str, Any]:
 def _build_station_fallback_wx(station: dict[str, Any] | None) -> dict[str, Any]:
     """Build a minimal weather context from station telemetry if Open-Meteo & MET Norway both fail."""
     st_wx = (station or {}).get("weather") or {}
-    current = {k: st_wx.get(k) for k in ("at", "rh", "ws", "wd", "bp")}
+    current: dict[str, float | None] = {}
+    for k in ("at", "rh", "ws", "wd", "bp"):
+        val = st_wx.get(k)
+        try:
+            current[k] = float(val) if val is not None else None
+        except (TypeError, ValueError):
+            current[k] = None
     return {"current": current, "daily_by_date": {}}
 
 
