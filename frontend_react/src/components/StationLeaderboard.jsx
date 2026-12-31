@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from "react-leaflet";
-import { Trophy, Loader2, Search, MapPin, Globe2, Radio, Clock } from "lucide-react";
+import { Trophy, Loader2, Search, MapPin, Globe2, Radio, Clock, Maximize2, Minimize2 } from "lucide-react";
 import { api } from "../api/client";
 import { formatObservedTime, getCategoryStyle } from "../utils/aqiTheme";
 
@@ -44,7 +44,25 @@ export default function StationLeaderboard({
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [mapExpanded, setMapExpanded] = useState(false);
   const loadingMoreRef = useRef(false);
+
+  useEffect(() => {
+    if (!mapExpanded) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") setMapExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mapExpanded]);
 
   const lat = location?.latitude ?? 19.0176;
   const lon = location?.longitude ?? 72.8179;
@@ -217,8 +235,8 @@ export default function StationLeaderboard({
           onChange={(e) => setFilterText(e.target.value)}
           placeholder={
             scope === "world"
-              ? "Search global stations (e.g. London, Delhi)..."
-              : "Search CPCB India stations (e.g. Worli, Jaipur)..."
+              ? "Search global stations..."
+              : "Search India stations..."
           }
           className={`w-full bg-transparent text-[16px] font-medium leading-tight outline-none sm:text-xs ${
             darkTheme
@@ -250,7 +268,9 @@ export default function StationLeaderboard({
       ) : (
         <>
           <div
-            className={`mt-3 min-h-[360px] flex-1 overflow-x-auto overflow-y-auto rounded-2xl border ${
+            className={`mt-3 flex-1 overflow-x-auto overflow-y-auto rounded-2xl border ${
+              stations.length > 0 ? "min-h-[360px]" : "min-h-0"
+            } ${
               darkTheme ? "border-[#8EB69B]/20" : "border-[#DCE6DF]"
             } ${compact ? "max-h-[480px] xl:max-h-[560px]" : "max-h-[460px] sm:max-h-[520px]"}`}
           >
@@ -429,8 +449,21 @@ export default function StationLeaderboard({
 
       <div className="grid gap-3.5 sm:gap-5 xl:grid-cols-[1.15fr_1fr]">
         {/* Left: Crextio-inspired Warm Ivory Interactive Map Pin Explorer */}
-        <section className="miasma-cream flex h-full flex-col rounded-[22px] p-3.5 sm:rounded-[28px] sm:p-5">
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
+        {mapExpanded && (
+          <div
+            aria-hidden="true"
+            onClick={() => setMapExpanded(false)}
+            className="fixed inset-0 z-[1190] bg-[#051F20]/65 backdrop-blur-sm"
+          />
+        )}
+        <section
+          className={`miasma-cream flex flex-col transition-[box-shadow,border-radius] duration-200 ${
+            mapExpanded
+              ? "fixed inset-2 z-[1200] overscroll-none rounded-[22px] p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl sm:inset-4 sm:rounded-[28px] sm:p-4"
+              : "relative z-0 h-full rounded-[22px] p-3.5 sm:rounded-[28px] sm:p-5"
+          }`}
+        >
+          <div className="mb-2.5 flex items-start justify-between gap-2 sm:mb-3 sm:items-center">
             <div className="min-w-0">
               <h2 className="flex items-center gap-2 font-display text-base font-bold leading-snug text-[#051F20] sm:text-lg sm:font-extrabold">
                 <Globe2 className="h-4.5 w-4.5 shrink-0 text-[#105243] sm:h-5 sm:w-5" />
@@ -444,12 +477,31 @@ export default function StationLeaderboard({
                 Plotting top {Math.min(250, stations.length)} active stations — tap any pin to forecast.
               </p>
             </div>
-            <span className="tabular-nums rounded-full bg-white px-2.5 py-1 text-[10.5px] font-bold text-[#105243] shadow-xs sm:px-3 sm:text-[11px]">
-              {scope.toUpperCase()} · {stations.length} visible
-            </span>
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <span className="tabular-nums hidden rounded-full bg-white px-2.5 py-1 text-[10.5px] font-bold text-[#105243] shadow-xs sm:inline-block sm:px-3 sm:text-[11px]">
+                {scope.toUpperCase()} · {stations.length} visible
+              </span>
+              <button
+                type="button"
+                onClick={() => setMapExpanded((v) => !v)}
+                aria-label={mapExpanded ? "Exit expanded map" : "Expand map"}
+                title={mapExpanded ? "Exit expanded view (Esc)" : "Expand map full screen"}
+                className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition ${
+                  mapExpanded
+                    ? "border-[#F8E347] bg-[#051F20] text-[#F8E347] shadow-sm"
+                    : "border-[#DCE6DF] bg-white text-[#105243] hover:bg-[#DAF1DE]/70 hover:text-[#051F20]"
+                }`}
+              >
+                {mapExpanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+              </button>
+            </div>
           </div>
 
-          <div className="isolate h-[320px] min-h-[320px] flex-1 overflow-hidden rounded-2xl border border-[#DCE6DF] sm:h-[440px] xl:h-auto xl:min-h-[520px]">
+          <div
+            className={`isolate flex-1 overflow-hidden rounded-2xl border border-[#DCE6DF] ${
+              mapExpanded ? "min-h-[260px]" : "h-[320px] min-h-[320px] sm:h-[440px] xl:h-auto xl:min-h-[520px]"
+            }`}
+          >
             <MapContainer
               center={[22.5, 79.0]}
               zoom={5}

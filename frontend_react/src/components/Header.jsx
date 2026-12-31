@@ -187,7 +187,7 @@ export default function Header({
             </div>
 
             {/* Mobile / Tablet Scrollable Pill Tabs */}
-            <div className="no-scrollbar mt-1 flex items-center gap-1 overflow-x-auto border-t border-[#DCE6DF]/70 pt-1.5 pb-0.5 lg:hidden">
+            <div className="no-scrollbar mt-1 flex items-center gap-1 overflow-x-auto border-t border-[#DCE6DF]/70 pt-1.5 pb-0.5 pr-4 [mask-image:linear-gradient(to_right,black_calc(100%-22px),transparent)] lg:hidden">
               {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
                 const active = activeTab === id;
                 return (

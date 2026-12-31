@@ -486,8 +486,8 @@ export default function HeroAirMap({
     <section
       className={`miasma-card relative isolate overflow-hidden transition-[height,border-radius] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         navCollapsed
-          ? "h-[calc(100svh-20px)] min-h-[540px] max-h-[1040px] rounded-[24px]"
-          : "h-[540px] rounded-[26px] sm:h-[620px] xl:h-[calc(100svh-70px)] xl:min-h-[620px] xl:max-h-[980px]"
+          ? "h-[calc(100svh-20px)] min-h-[500px] max-h-[1040px] rounded-[24px]"
+          : "h-[460px] rounded-[24px] sm:h-[600px] sm:rounded-[26px] xl:h-[calc(100svh-70px)] xl:min-h-[620px] xl:max-h-[980px]"
       }`}
     >
       <MapContainer
@@ -666,7 +666,7 @@ export default function HeroAirMap({
 
           {/* Pan-India City Quick Pills */}
           {cities.length > 0 && (
-            <div className="no-scrollbar flex max-w-[calc(100vw-2.5rem)] items-center gap-1.5 overflow-x-auto pb-0.5 lg:max-w-2xl">
+            <div className="no-scrollbar flex max-w-[calc(100vw-2.5rem)] items-center gap-1.5 overflow-x-auto pb-0.5 pr-4 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] lg:max-w-2xl lg:[mask-image:none]">
               {cities.map((c) => {
                 const active =
                   Math.abs(lat - c.latitude) < 0.01 &&
