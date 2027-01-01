@@ -1,7 +1,6 @@
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Wind,
   FlaskConical,
   LayoutDashboard,
   Map as MapIcon,
@@ -60,9 +59,14 @@ export default function Header({
                 tabIndex={collapsed ? -1 : undefined}
                 className="flex shrink-0 cursor-pointer items-center gap-2 text-left"
               >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#051F20] text-[#DAF1DE] shadow-sm shadow-[#051F20]/20">
-                  <Wind className="h-3.5 w-3.5 stroke-[2.5]" />
-                </div>
+                <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full bg-[#051F20] shadow-sm shadow-[#051F20]/20">
+                  <img
+                    src="/icons/icon-192x192.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full object-cover"
+                  />
+                </span>
                 <span className="font-display whitespace-nowrap text-[15px] font-extrabold tracking-tight text-[#051F20]">
                   Miasma
                 </span>
@@ -228,8 +232,13 @@ export default function Header({
               title="Show navigation bar"
               className="pointer-events-auto flex h-7 cursor-pointer items-center gap-1.5 rounded-b-2xl border border-t-0 border-[#DCE6DF] bg-[#F4F8F5]/92 px-3.5 text-[11px] font-semibold text-[#051F20] shadow-[0_8px_22px_-8px_rgba(5,31,32,0.3)] backdrop-blur-xl transition-colors hover:border-[#8EB69B] hover:bg-white"
             >
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#051F20] text-[#F8E347]">
-                <Wind className="h-2.5 w-2.5 stroke-[2.6]" />
+              <span className="h-4 w-4 shrink-0 overflow-hidden rounded-full bg-[#051F20]">
+                <img
+                  src="/icons/icon-192x192.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-full w-full object-cover"
+                />
               </span>
               <span className="font-display font-extrabold tracking-tight">Miasma</span>
               <span className="hidden text-[#163832]/50 sm:inline">·</span>
