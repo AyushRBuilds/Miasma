@@ -1,4 +1,4 @@
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -21,8 +21,19 @@ export default function TrendChartCard({
   const gradUid = useId().replace(/:/g, "");
   const [range, setRange] = useState("daily");
   const [metric, setMetric] = useState("aqi");
+  const [isCompact, setIsCompact] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
+  );
   const strokeGradId = `miasmaStrokeGrad-${gradUid}-${metric}`;
   const fillGradId = `miasmaFillGrad-${gradUid}-${metric}`;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const onChange = (e) => setIsCompact(e.matches);
+    setIsCompact(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const scaleUnit = aqiScale === "us" ? "US EPA" : "CPCB";
   const TABS = [
@@ -130,7 +141,7 @@ export default function TrendChartCard({
       <div className="h-[195px] w-full min-w-0 shrink-0 sm:h-[210px] xl:h-auto xl:min-h-[175px] xl:flex-1">
         {data.length > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 12, right: 28, left: -14, bottom: 2 }}>
+            <AreaChart data={data} margin={{ top: 12, right: isCompact ? 14 : 28, left: -14, bottom: 2 }}>
               <defs>
                 <linearGradient id={strokeGradId} x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stopColor="#105243" />
@@ -147,7 +158,8 @@ export default function TrendChartCard({
                 dataKey="label"
                 interval={range === "hourly" ? 3 : 0}
                 padding={{ left: 6, right: 10 }}
-                tick={{ fill: "#163832", fillOpacity: 0.65, fontSize: 10 }}
+                height={isCompact ? 6 : 30}
+                tick={isCompact ? false : { fill: "#163832", fillOpacity: 0.65, fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
               />
