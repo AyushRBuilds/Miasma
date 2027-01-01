@@ -34,17 +34,26 @@ const ORB_OFFSETS_DESKTOP = [
 
 // Compact circular layout for narrow viewports (< 680px wide, no bottom dock overlay).
 const ORB_OFFSETS_COMPACT = [
-  { key: "pm2_5", dx: -92, dy: -46 },
-  { key: "pm10", dx: 92, dy: -46 },
-  { key: "no2", dx: -92, dy: 54 },
-  { key: "o3", dx: 92, dy: 54 },
-  { key: "so2", dx: 0, dy: 116 },
+  { key: "pm2_5", dx: -88, dy: -62 },
+  { key: "pm10", dx: 88, dy: -62 },
+  { key: "no2", dx: -88, dy: 62 },
+  { key: "o3", dx: 88, dy: 62 },
+  { key: "so2", dx: 0, dy: 122 },
 ];
 
 const DEFAULT_ZOOM = 11;
 const DOCK_BOTTOM_OFFSET_PX = 14;
 const TOP_CLEARANCE_PX = 10;
 const BOTTOM_CLEARANCE_PX = 12;
+const MOBILE_CONTROLS_RESERVE_PX = 56;
+const MOBILE_SIDE_MARGIN_PX = 12;
+
+function computeXBias(size) {
+  // Reserve the right-edge zoom/recenter/layers/expand column on narrow screens
+  // so the pin and orbital pollutant bubbles sit centered in the clear map canvas.
+  if (!size || size.x >= 680) return 0;
+  return Math.round((MOBILE_CONTROLS_RESERVE_PX - MOBILE_SIDE_MARGIN_PX) / 2);
+}
 
 function computeYBias(size, safeBounds, dockVisible) {
   const top = safeBounds?.top ?? 88;
@@ -54,12 +63,13 @@ function computeYBias(size, safeBounds, dockVisible) {
 
 function getAnchoredCenter(map, lat, lon, zoom = DEFAULT_ZOOM, safeBounds = null, dockVisible = true) {
   const size = map.getSize();
-  // Shift camera south by (bottom - top) / 2 so the pin sits mathematically dead-center
-  // in the open sky band between the top controls bar and the bottom floating card dock.
+  // Shift camera so the pin sits mathematically dead-center in the open sky band
+  // (between top chrome & bottom dock on desktop, and clear of right controls on mobile).
+  const xBiasPx = computeXBias(size);
   const yBiasPx = computeYBias(size, safeBounds, dockVisible);
-  if (Math.abs(yBiasPx) < 1) return [lat, lon];
+  if (Math.abs(xBiasPx) < 1 && Math.abs(yBiasPx) < 1) return [lat, lon];
   const projected = map.project([lat, lon], zoom);
-  const shifted = projected.add([0, yBiasPx]);
+  const shifted = projected.add([xBiasPx, yBiasPx]);
   const unprojected = map.unproject(shifted, zoom);
   return [unprojected.lat, unprojected.lng];
 }
@@ -83,9 +93,11 @@ function MapViewportController({
   const syncState = useCallback(() => {
     const pt = map.latLngToContainerPoint([lat, lon]);
     const size = map.getSize();
+    const xBiasPx = computeXBias(size);
     const yBiasPx = computeYBias(size, safeBoundsRef.current, dockVisibleRef.current);
+    const expectedX = size.x / 2 - xBiasPx;
     const expectedY = size.y / 2 - yBiasPx;
-    const distPx = Math.hypot(pt.x - size.x / 2, pt.y - expectedY);
+    const distPx = Math.hypot(pt.x - expectedX, pt.y - expectedY);
     const z = map.getZoom();
     onSyncPoint({
       x: pt.x,
@@ -260,7 +272,9 @@ export default function HeroAirMap({
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [showDock, setShowDock] = useState(true);
   const [expanded, setExpanded] = useState(false);
+  const sectionRef = useRef(null);
   const topBarRef = useRef(null);
+  const searchRef = useRef(null);
   const dockRef = useRef(null);
   const layersRef = useRef(null);
   const mobileLayersRef = useRef(null);
@@ -268,6 +282,7 @@ export default function HeroAirMap({
   const [safeBounds, setSafeBounds] = useState({ top: 88, bottom: 304 });
   const dockVisibleRef = useRef(Boolean(children && showDock && !expanded));
   const initialDockAnchoredRef = useRef(false);
+  const initialTopAnchoredRef = useRef(false);
 
   useEffect(() => {
     dockVisibleRef.current = Boolean(children && showDock && !expanded);
@@ -293,26 +308,43 @@ export default function HeroAirMap({
   // Measure real rendered top overlay & bottom dock heights so orbs always sit inside the open sky band.
   useEffect(() => {
     const measure = () => {
+      const sectionEl = sectionRef.current;
       const topEl = topBarRef.current;
+      const searchEl = searchRef.current;
       const dockEl = dockRef.current;
-      const topOffset = navCollapsed && window.innerWidth < 1024 ? 32 : 14;
-      const nextTop = topEl && topEl.offsetHeight > 0
-        ? Math.round(topOffset + topEl.offsetHeight + TOP_CLEARANCE_PX)
-        : 88;
+      const isNarrow = window.innerWidth < 1024;
+      const topOffset = navCollapsed && isNarrow ? 32 : 14;
+      const sectionTop = sectionEl ? sectionEl.getBoundingClientRect().top : 0;
+
+      // On mobile/tablet (< lg), the search bar stacks directly under the Live pill & city pills,
+      // so include the search pill's rendered bottom edge (excluding its dropdown) in safeBounds.top.
+      let nextTop = 88;
+      const searchFormEl = searchEl ? searchEl.querySelector("form") || searchEl : null;
+      if (isNarrow && searchFormEl && searchFormEl.offsetHeight > 0 && sectionEl) {
+        nextTop = Math.round(searchFormEl.getBoundingClientRect().bottom - sectionTop + TOP_CLEARANCE_PX);
+      } else if (topEl && topEl.offsetHeight > 0) {
+        nextTop = Math.round(topOffset + topEl.offsetHeight + TOP_CLEARANCE_PX);
+      }
+
       const dockHeight = dockEl && dockEl.offsetHeight > 0 ? dockEl.offsetHeight : 0;
       const nextBottom = dockHeight > 0
         ? Math.round(DOCK_BOTTOM_OFFSET_PX + dockHeight + BOTTOM_CLEARANCE_PX)
         : 304;
 
       const prev = safeBoundsRef.current;
-      if (Math.abs(nextTop - prev.top) > 2 || Math.abs(nextBottom - prev.bottom) > 2) {
+      const topChanged = Math.abs(nextTop - prev.top) > 2;
+      const bottomChanged = Math.abs(nextBottom - prev.bottom) > 2;
+      if (topChanged || bottomChanged) {
         safeBoundsRef.current = { top: nextTop, bottom: nextBottom };
         setSafeBounds({ top: nextTop, bottom: nextBottom });
       }
 
-      // Re-anchor once after the real dock height resolves on initial mount so nothing starts clipped.
+      // Re-anchor once after the real dock height (desktop) or stacked search height (mobile) resolves.
       if (dockHeight > 0 && !initialDockAnchoredRef.current) {
         initialDockAnchoredRef.current = true;
+        setRecenterSignal((n) => n + 1);
+      } else if (isNarrow && topChanged && !initialTopAnchoredRef.current) {
+        initialTopAnchoredRef.current = true;
         setRecenterSignal((n) => n + 1);
       }
     };
@@ -321,6 +353,7 @@ export default function HeroAirMap({
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
     if (topBarRef.current) ro.observe(topBarRef.current);
+    if (searchRef.current) ro.observe(searchRef.current);
     if (dockRef.current) ro.observe(dockRef.current);
     window.addEventListener("resize", measure);
     return () => {
@@ -344,7 +377,6 @@ export default function HeroAirMap({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoError, setGeoError] = useState("");
-  const searchRef = useRef(null);
 
   useEffect(() => {
     const onOutside = (e) => {
@@ -594,12 +626,13 @@ export default function HeroAirMap({
         />
       )}
       <section
+        ref={sectionRef}
         className={`miasma-card overflow-hidden transition-[height,border-radius] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           expanded
             ? "fixed inset-2 z-[1200] overscroll-none rounded-[24px] shadow-2xl sm:inset-4"
             : navCollapsed
             ? "relative isolate h-[calc(100svh-20px)] min-h-[500px] max-h-[1040px] rounded-[24px]"
-            : "relative isolate h-[460px] rounded-[24px] sm:h-[600px] sm:rounded-[26px] xl:h-[calc(100svh-70px)] xl:min-h-[620px] xl:max-h-[980px]"
+            : "relative isolate h-[calc(100svh-220px)] min-h-[470px] max-h-[700px] rounded-[24px] sm:h-[calc(100svh-210px)] sm:min-h-[580px] sm:max-h-[740px] sm:rounded-[26px] xl:h-[calc(100svh-70px)] xl:min-h-[620px] xl:max-h-[980px]"
         }`}
       >
       <MapContainer
@@ -675,8 +708,13 @@ export default function HeroAirMap({
         const isDockActive = Boolean(children && showDock && !expanded && (pinPoint.width || 0) >= 1280);
         const effectiveBottom = isDockActive ? safeBounds.bottom : DOCK_BOTTOM_OFFSET_PX;
         const openHeight = Math.max(140, (pinPoint.height || 680) - safeBounds.top - effectiveBottom);
-        const envelopeHeight = isCompact ? 228 : 252;
-        const fitScale = Math.max(0.62, Math.min(1, (openHeight - 16) / envelopeHeight));
+        const envelopeHeight = isCompact ? 248 : 252;
+        const heightFitScale = (openHeight - 16) / envelopeHeight;
+        const openWidth = isCompact
+          ? Math.max(180, (pinPoint.width || 370) - MOBILE_SIDE_MARGIN_PX - MOBILE_CONTROLS_RESERVE_PX)
+          : Infinity;
+        const widthFitScale = isCompact ? (openWidth - 8) / 278 : Infinity;
+        const fitScale = Math.max(0.62, Math.min(1, heightFitScale, widthFitScale));
         const orbScale = Math.min(fitScale, 1);
         const offsetScale = isDockActive
           ? Math.min(zoomSpreadFactor * fitScale, fitScale)
@@ -745,31 +783,35 @@ export default function HeroAirMap({
         <div className="pointer-events-auto flex min-w-0 max-w-full flex-col items-start gap-2">
           <div ref={topBarRef} className="flex min-w-0 max-w-full flex-col items-start gap-2">
             {/* Live Attribution Pill */}
-          <div className="miasma-glass inline-flex w-fit max-w-full flex-wrap items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px]">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#105243] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#DAF1DE]">
+          <div className="miasma-glass inline-flex w-fit max-w-full flex-nowrap items-center gap-2 rounded-full px-3 py-1.5 text-[11px] sm:px-3.5">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#105243] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#DAF1DE]">
               <Radio className="h-2.5 w-2.5 animate-pulse text-[#F8E347]" />
               Live
             </span>
             {loading ? (
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#163832]">
+              <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium text-[#163832]">
                 <Loader2 className="h-3 w-3 shrink-0 animate-spin text-[#105243]" />
-                Loading <strong className="text-[#051F20]">{targetLocationName || location.name}</strong>…
+                <span className="truncate">
+                  Loading <strong className="text-[#051F20]">{targetLocationName || location.name}</strong>…
+                </span>
               </span>
             ) : isGroundStation ? (
-              <span className="truncate font-medium text-[#163832]">
+              <span className="min-w-0 truncate font-medium text-[#163832]">
                 <a
                   href={current.station_info.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-0.5 font-bold text-[#051F20] underline-offset-2 hover:underline"
+                  className="inline items-center gap-0.5 font-bold text-[#051F20] underline-offset-2 hover:underline"
                 >
                   {current.station_info.name}
-                  <ExternalLink className="h-2.5 w-2.5 text-[#105243]" />
-                </a>{" "}
-                · {providerName} · {current.station_info.distance_km} km
+                  <ExternalLink className="ml-0.5 inline h-2.5 w-2.5 align-[-1px] text-[#105243]" />
+                </a>
+                <span className="hidden sm:inline">
+                  {" "}· {providerName} · {current.station_info.distance_km} km
+                </span>
               </span>
             ) : (
-              <span className="font-medium text-[#163832]">
+              <span className="min-w-0 truncate font-medium text-[#163832]">
                 <strong className="text-[#051F20]">{location.name}</strong> ·{" "}
                 {current ? "Open-Meteo CAMS live grid" : "Loading telemetry..."}
               </span>
@@ -778,7 +820,7 @@ export default function HeroAirMap({
 
           {/* Pan-India City Quick Pills */}
           {cities.length > 0 && (
-            <div className="no-scrollbar flex max-w-[calc(100vw-2.5rem)] items-center gap-1.5 overflow-x-auto pb-0.5 pr-4 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] lg:max-w-2xl lg:[mask-image:none]">
+            <div className="no-scrollbar flex w-full max-w-[calc(100vw-2.5rem)] items-center gap-1.5 overflow-x-auto pb-0.5 pr-4 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] lg:max-w-2xl lg:[mask-image:none]">
               {cities.map((c) => {
                 const active =
                   Math.abs(lat - c.latitude) < 0.01 &&
@@ -805,7 +847,7 @@ export default function HeroAirMap({
 
         {/* Top-Right Column: Global Search Pill + Circular Map Controls Sidebar */}
         <div className="flex shrink-0 flex-col items-end gap-2.5">
-          <div ref={searchRef} className="pointer-events-auto relative z-20 w-full max-w-xs shrink-0 sm:w-80">
+          <div ref={searchRef} className="pointer-events-auto relative z-20 w-full shrink-0 lg:w-80 lg:max-w-xs">
             <form onSubmit={handleSearchSubmit} className="miasma-glass flex items-center gap-1.5 rounded-full p-1 pl-4">
               <input
                 type="text"
