@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -18,8 +18,11 @@ export default function TrendChartCard({
   aqiScale = "in",
   className = "miasma-card",
 }) {
+  const gradUid = useId().replace(/:/g, "");
   const [range, setRange] = useState("daily");
   const [metric, setMetric] = useState("aqi");
+  const strokeGradId = `miasmaStrokeGrad-${gradUid}-${metric}`;
+  const fillGradId = `miasmaFillGrad-${gradUid}-${metric}`;
 
   const scaleUnit = aqiScale === "us" ? "US EPA" : "CPCB";
   const TABS = [
@@ -124,17 +127,17 @@ export default function TrendChartCard({
         )}
       </div>
 
-      <div className="h-[195px] w-full flex-1 sm:h-[210px] xl:h-auto xl:min-h-[175px]">
+      <div className="h-[195px] w-full min-w-0 shrink-0 sm:h-[210px] xl:h-auto xl:min-h-[175px] xl:flex-1">
         {data.length > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data} margin={{ top: 12, right: 28, left: -14, bottom: 2 }}>
               <defs>
-                <linearGradient id={`miasmaStrokeGrad-${metric}`} x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id={strokeGradId} x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stopColor="#105243" />
                   <stop offset="52%" stopColor="#D97706" />
                   <stop offset="100%" stopColor="#D7340B" />
                 </linearGradient>
-                <linearGradient id={`miasmaFillGrad-${metric}`} x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id={fillGradId} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={metric === "aqi" ? "#105243" : activeTab.color} stopOpacity={0.26} />
                   <stop offset="95%" stopColor={metric === "aqi" ? "#105243" : activeTab.color} stopOpacity={0.02} />
                 </linearGradient>
@@ -182,10 +185,10 @@ export default function TrendChartCard({
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke={metric === "aqi" ? `url(#miasmaStrokeGrad-${metric})` : activeTab.color}
+                stroke={metric === "aqi" ? `url(#${strokeGradId})` : activeTab.color}
                 strokeWidth={2.5}
                 strokeDasharray={range === "daily" ? "6 4" : undefined}
-                fill={`url(#miasmaFillGrad-${metric})`}
+                fill={`url(#${fillGradId})`}
                 dot={
                   range === "daily"
                     ? { r: 3.5, fill: "#ffffff", stroke: activeTab.color, strokeWidth: 2, strokeDasharray: "0" }

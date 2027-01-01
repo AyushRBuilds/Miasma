@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { Thermometer, Droplets, Wind, Gauge, Radio, FlaskConical, Clock } from "lucide-react";
 import { formatObservedTime, getCategoryStyle, getScaleTicks, pickAqi } from "../utils/aqiTheme";
 
@@ -9,6 +9,9 @@ export default function AqiGaugeCard({
   onOpenInsights,
   className = "miasma-card",
 }) {
+  const gradUid = useId().replace(/:/g, "");
+  const arcGradId = `miasmaBotanicalArc-${gradUid}`;
+
   if (!current) return null;
 
   const aqi = pickAqi(current, aqiScale);
@@ -105,7 +108,7 @@ export default function AqiGaugeCard({
       <div className="relative mx-auto mt-1 flex w-full max-w-[215px] flex-col items-center">
         <svg viewBox="0 0 210 144" className="w-full overflow-visible" aria-label={`${scaleLabel} gauge showing ${aqi.aqi}`}>
           <defs>
-            <linearGradient id="miasmaBotanicalArc" x1="0%" y1="100%" x2="100%" y2="0%">
+            <linearGradient id={arcGradId} x1="0%" y1="100%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#105243" />
               <stop offset="28%" stopColor="#65a30d" />
               <stop offset="52%" stopColor="#F8E347" />
@@ -124,7 +127,7 @@ export default function AqiGaugeCard({
           </g>
 
           <path d={arcPath} fill="none" stroke="#E2EBE5" strokeWidth="12" strokeLinecap="round" />
-          <path d={arcPath} fill="none" stroke="url(#miasmaBotanicalArc)" strokeWidth="12" strokeLinecap="round" />
+          <path d={arcPath} fill="none" stroke={`url(#${arcGradId})`} strokeWidth="12" strokeLinecap="round" />
           <circle
             cx={marker.x}
             cy={marker.y}
