@@ -9,7 +9,6 @@ import AirFlowCompassCard from "./components/AirFlowCompassCard";
 import ForecastStrip from "./components/ForecastStrip";
 
 // Lazy-load secondary tabs & drawer so initial Overview paint stays ultra-fast.
-const LandingShowcase = lazy(() => import("./components/LandingShowcase"));
 const LiveStationMap = lazy(() => import("./components/LiveStationMap"));
 const StationLeaderboard = lazy(() => import("./components/StationLeaderboard"));
 const CleanPathMap = lazy(() => import("./components/CleanPathMap"));
@@ -197,22 +196,6 @@ export default function App() {
               Retry
             </button>
           </div>
-        )}
-
-        {/* TAB 0: SHOWCASE (Botanical Editorial Landing View) */}
-        {activeTab === "home" && (
-          <Suspense fallback={<TabFallback label="Loading Botanical Showcase..." />}>
-            <LandingShowcase
-              location={displayedLocation}
-              current={current}
-              health={health}
-              aqiScale={aqiScale}
-              cities={cities}
-              onSelectLocation={setLocation}
-              onNavigateTab={setActiveTab}
-              onOpenInsights={() => setInsightsOpen(true)}
-            />
-          </Suspense>
         )}
 
         {/* TAB 1: OVERVIEW (Full-Bleed Spatial Map + Floating 3-Card Glass Dock) */}

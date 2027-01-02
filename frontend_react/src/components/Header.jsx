@@ -8,14 +8,12 @@ import {
   Trophy,
   HeartPulse,
   Radio,
-  Sparkles,
   PanelTopClose,
   ChevronDown,
 } from "lucide-react";
 import InstallAppButton from "./InstallAppButton";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Showcase", icon: Sparkles },
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "airmap", label: "Air Map", icon: MapIcon },
   { id: "cleanpath", label: "CleanPath", icon: Route },
@@ -36,7 +34,7 @@ export default function Header({
   const totalModels =
     (health?.loaded_models ?? 0) + (health?.global_loaded_models ?? 0);
   const isOnline = health?.status === "ok";
-  const activeItem = NAV_ITEMS.find((item) => item.id === activeTab) || NAV_ITEMS[1];
+  const activeItem = NAV_ITEMS.find((item) => item.id === activeTab) || NAV_ITEMS[0];
 
   return (
     <>

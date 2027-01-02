@@ -38,7 +38,6 @@
 
 | View / Tab | What You Can Do |
 |---|---|
-| **Showcase** | Botanical landing overview highlighting live telemetry, dual AQI scales, and system pillars. |
 | **Overview** | Interactive Leaflet air map for any city worldwide, 8 Indian metro pills, concentric AQI halos, floating pollutant orbs, expandable full-screen map, rainbow AQI gauge, `Hourly \| 7-Day AI` trend chart, wind compass, and clickable 8-day forecast strip. |
 | **Air Map** | Embedded live government station map (`aqicn.org/maplet/india/` with `EN \| HI` toggle) paired with the ranked live station leaderboard. |
 | **CleanPath** | Split-pane route optimizer (`FOSSGIS` foot/bike + `OSRM` driving) estimating corridor-weighted inhaled `PM2.5` dose, best departure window, and a `Final Recommendation`. |
